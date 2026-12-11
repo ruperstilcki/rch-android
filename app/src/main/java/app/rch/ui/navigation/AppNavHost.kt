@@ -1,0 +1,148 @@
+package app.rch.ui.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MilitaryTech
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import app.rch.R
+import app.rch.ui.history.ActivitiesScreen
+import app.rch.ui.home.HomeScreen
+import app.rch.ui.medals.MedalsScreen
+import app.rch.ui.record.RecordScreen
+import app.rch.ui.settings.SettingsScreen
+import app.rch.ui.stats.StatsScreen
+import kotlin.reflect.KClass
+
+private data class Tab(val route: Any, val routeClass: KClass<*>, @param:StringRes val label: Int, val icon: ImageVector)
+
+private val leftTabs = listOf(
+    Tab(HomeRoute, HomeRoute::class, R.string.tab_home, Icons.Outlined.Home),
+    Tab(ActivitiesRoute, ActivitiesRoute::class, R.string.tab_activities, Icons.AutoMirrored.Outlined.List),
+)
+private val rightTabs = listOf(
+    Tab(StatsRoute, StatsRoute::class, R.string.tab_stats, Icons.Outlined.BarChart),
+    Tab(MedalsRoute, MedalsRoute::class, R.string.tab_medals, Icons.Outlined.MilitaryTech),
+)
+
+/** Four tabs with the Start button in the middle; recording and settings open over them. */
+@Composable
+fun AppNavHost() {
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val destination = entry?.destination
+    val showTabs = destination != null && (leftTabs + rightTabs).any { destination.hasRoute(it.routeClass) }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (showTabs) {
+                TabBar(destination, onTab = { nav.navigateTab(it) }, onStart = { nav.navigate(RecordRoute) })
+            }
+        },
+    ) { padding ->
+        NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+            composable<HomeRoute> { HomeScreen(onSettings = { nav.navigate(SettingsRoute) }) }
+            composable<ActivitiesRoute> { ActivitiesScreen() }
+            composable<StatsRoute> { StatsScreen() }
+            composable<MedalsRoute> { MedalsScreen() }
+            composable<RecordRoute> { RecordScreen(onClose = { nav.popBackStack() }) }
+            composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+        }
+    }
+}
+
+private fun NavHostController.navigateTab(route: Any) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@Composable
+private fun TabBar(destination: NavDestination?, onTab: (Any) -> Unit, onStart: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(72.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                leftTabs.forEach { TabItem(it, destination, onTab) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Surface(
+                        onClick = onStart,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(58.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.action_start), Modifier.size(30.dp))
+                        }
+                    }
+                }
+                rightTabs.forEach { TabItem(it, destination, onTab) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: Tab, destination: NavDestination?, onTab: (Any) -> Unit) {
+    val selected = destination?.hasRoute(tab.routeClass) == true
+    val color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        Modifier
+            .weight(1f)
+            .height(72.dp)
+            .selectable(selected = selected, role = Role.Tab, onClick = { onTab(tab.route) }),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+        Icon(tab.icon, contentDescription = null, tint = color)
+        Text(stringResource(tab.label), color = color, fontSize = 11.sp, maxLines = 1)
+    }
+}

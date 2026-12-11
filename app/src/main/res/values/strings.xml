@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">RCH</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_start">Start</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_activities">Activities</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_medals">Medals</string>
+
+    <!-- Placeholders until the phase that fills the screen (ROADMAP.md) -->
+    <string name="coming_soon">Coming soon</string>
+    <string name="coming_phase">Phase %1$d</string>
+    <string name="coming_phases">Phases %1$d–%2$d</string>
+
+    <!-- Home -->
+    <string name="home_week_title">This week</string>
+    <string name="home_profile">Profile and settings</string>
+    <string name="home_placeholder">Your weekly summary, latest activity, monthly challenge and next medal will be here.</string>
+
+    <!-- Activities, statistics, medals -->
+    <string name="activities_placeholder">Your activities, search and import from Strava will be here.</string>
+    <string name="stats_placeholder">Totals by week, month and year, charts and active days will be here.</string>
+    <string name="medals_placeholder">Personal records, streaks, total distance and monthly challenges will be here.</string>
+
+    <!-- Sports -->
+    <string name="sport_run">Running</string>
+    <string name="sport_ride">Cycling</string>
+    <string name="sport_hike">Hiking</string>
+
+    <!-- Recording -->
+    <string name="record_choose_sport">Choose a sport</string>
+    <string name="record_placeholder">Recording arrives in Phase 2.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_version">Version</string>
+    <string name="language_system">System language</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_sr" translatable="false">Српски (ћирилица)</string>
+    <string name="language_sr_latn" translatable="false">Srpski (latinica)</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Same as system</string>
+</resources>

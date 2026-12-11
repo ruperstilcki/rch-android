@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Serbian Latin. Serbian Cyrillic (values-sr) is generated from this file on every build. -->
+<resources>
+    <!-- Common actions -->
+    <string name="action_back">Nazad</string>
+    <string name="action_cancel">Otkaži</string>
+    <string name="action_close">Zatvori</string>
+    <string name="action_start">Start</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Početna</string>
+    <string name="tab_activities">Aktivnosti</string>
+    <string name="tab_stats">Statistika</string>
+    <string name="tab_medals">Medalje</string>
+
+    <!-- Placeholders until the phase that fills the screen (ROADMAP.md) -->
+    <string name="coming_soon">Uskoro</string>
+    <string name="coming_phase">Faza %1$d</string>
+    <string name="coming_phases">Faze %1$d–%2$d</string>
+
+    <!-- Home -->
+    <string name="home_week_title">Ova nedelja</string>
+    <string name="home_profile">Profil i podešavanja</string>
+    <string name="home_placeholder">Ovde će biti nedeljni pregled, poslednja aktivnost, izazov meseca i sledeća medalja.</string>
+
+    <!-- Activities, statistics, medals -->
+    <string name="activities_placeholder">Ovde će biti tvoje aktivnosti, pretraga i uvoz iz Strave.</string>
+    <string name="stats_placeholder">Ovde će biti zbirovi po nedeljama, mesecima i godinama, grafikoni i aktivni dani.</string>
+    <string name="medals_placeholder">Ovde će biti lični rekordi, nizovi, ukupna kilometraža i mesečni izazovi.</string>
+
+    <!-- Sports -->
+    <string name="sport_run">Trčanje</string>
+    <string name="sport_ride">Bicikl</string>
+    <string name="sport_hike">Planinarenje</string>
+
+    <!-- Recording -->
+    <string name="record_choose_sport">Izaberi sport</string>
+    <string name="record_placeholder">Snimanje stiže u Fazi 2.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Podešavanja</string>
+    <string name="settings_language">Jezik</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_version">Verzija</string>
+    <string name="language_system">Jezik sistema</string>
+    <string name="theme_dark">Tamna</string>
+    <string name="theme_light">Svetla</string>
+    <string name="theme_system">Kao sistem</string>
+</resources>
