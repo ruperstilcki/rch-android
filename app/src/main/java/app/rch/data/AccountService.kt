@@ -1,0 +1,33 @@
+package app.rch.data
+
+import android.content.Context
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** Sign-out and account deletion, which touch both the session and the user's data. */
+class AccountService(private val auth: AuthRepository, private val profile: ProfileRepository) {
+
+    suspend fun signOut(context: Context) {
+        withTimeoutOrNull(FLUSH_MS) { profile.flushPendingWrites() }
+        auth.signOut(context)
+        profile.clearLocalData()
+    }
+
+    /**
+     * Confirms the Google account, deletes all of the user's data on the server, then the user
+     * (SPEC §11). Returns false if the user closed the account picker.
+     */
+    suspend fun deleteAccount(activityContext: Context): Boolean {
+        if (!auth.reauthenticate(activityContext)) return false
+        val uid = auth.userId ?: return false
+        withTimeout(DELETE_MS) { profile.deleteUserData(uid) }
+        auth.deleteUser(activityContext)
+        profile.clearLocalData()
+        return true
+    }
+
+    private companion object {
+        const val FLUSH_MS = 3_000L
+        const val DELETE_MS = 60_000L
+    }
+}

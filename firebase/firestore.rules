@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// RCH (SPEC §11): every user reads and writes only their own data under users/{uid}.
+// Everything not matched here is denied. Phase 3 adds activities and tracks under users/{uid}.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Same limits as the app (WeightInput, PrivacyZone in ProfileRepository.kt).
+    function validProfile(p) {
+      return p.keys().hasOnly(['displayName', 'weightKg', 'privacyZoneM', 'createdAt', 'updatedAt'])
+        && p.displayName is string && p.displayName.size() <= 80
+        && (!('weightKg' in p) || p.weightKg == null
+            || (p.weightKg is number && p.weightKg >= 20 && p.weightKg <= 300))
+        && p.privacyZoneM in [0, 200, 500, 1000]
+        && p.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}

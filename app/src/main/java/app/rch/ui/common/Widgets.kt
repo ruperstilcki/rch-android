@@ -17,8 +17,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
+import java.text.NumberFormat
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Hiking
@@ -60,6 +64,28 @@ val Sport.icon: ImageVector
         Sport.RIDE -> Icons.AutoMirrored.Filled.DirectionsBike
         Sport.HIKE -> Icons.Filled.Hiking
     }
+
+/** Weight with at most one decimal, in the app language's style (72,5 or 72.5). */
+fun formatKg(kg: Double): String =
+    NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1; isGroupingUsed = false }.format(kg)
+
+/** The user's initial in a circle, or a person icon when there is no name. */
+@Composable
+fun Avatar(name: String, modifier: Modifier = Modifier) {
+    val initial = name.trim().firstOrNull()?.uppercaseChar()
+    Box(
+        modifier
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (initial != null) {
+            Text(initial.toString(), fontFamily = NumberFont, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        } else {
+            Icon(Icons.Outlined.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 
 /** The RCH mark: three rising bars in the sport colors. */
 @Composable

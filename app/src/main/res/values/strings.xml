@@ -6,6 +6,8 @@
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_close">Close</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
     <string name="action_start">Start</string>
 
     <!-- Tabs -->
@@ -50,4 +52,45 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">Same as system</string>
+
+    <!-- Errors -->
+    <string name="error_network">No internet connection. Try again when you are online.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <!-- Units -->
+    <string name="unit_m">%1$d m</string>
+    <string name="unit_km_int">%1$d km</string>
+    <string name="unit_kg">%1$s kg</string>
+    <string name="unit_kg_symbol">kg</string>
+
+    <!-- Server not set up (developer builds without local.properties) -->
+    <string name="not_configured_title">Server not set up</string>
+    <string name="not_configured_text">This build has no server address. Add %1$s to %2$s and build the app again.</string>
+
+    <!-- Sign-in -->
+    <string name="signin_title">Run. Ride. Hike.</string>
+    <string name="signin_tagline">Record your activities, follow your progress and collect medals. Just for you, no followers or likes.</string>
+    <string name="signin_google">Continue with Google</string>
+    <string name="signin_note">Your activities are kept on this phone and in your account, so a new phone gets them all back.</string>
+    <string name="signin_failed">Sign-in failed. Please try again.</string>
+    <string name="signin_not_configured">Google sign-in is not set up in this build.</string>
+
+    <!-- Settings: account and activities -->
+    <string name="settings_account">Account</string>
+    <string name="settings_section_activities">Activities</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_weight">Weight</string>
+    <string name="settings_weight_none">Not set · used only to estimate calories</string>
+    <string name="weight_dialog_text">Used only to estimate calories. Leave it empty to remove it.</string>
+    <string name="weight_invalid">Enter a weight between 20 and 300 kg.</string>
+    <string name="settings_privacy_zone">Privacy zone</string>
+    <string name="settings_privacy_zone_text">start and end of a route are hidden when you share it</string>
+    <string name="privacy_zone_dialog_text">On images you share, the route is hidden this close to its start and end, so nobody can see where you live.</string>
+    <string name="privacy_zone_off">Off</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_title">Sign out?</string>
+    <string name="sign_out_text">Your activities stay saved in your account. Sign in again to see them.</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_title">Delete account?</string>
+    <string name="delete_account_text">Your account and all your activities, records and medals will be deleted from the server. This cannot be undone. Google will ask you to confirm your account first.</string>
 </resources>

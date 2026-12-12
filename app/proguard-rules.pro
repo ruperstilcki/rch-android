@@ -1,2 +1,1 @@
-# Ktor (used by supabase-kt from Phase 1) references an optional SLF4J binding that Android doesn't ship.
--dontwarn org.slf4j.impl.StaticLoggerBinder
+# App-specific R8 rules. Firebase, kotlinx.serialization and Credential Manager ship their own.

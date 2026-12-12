@@ -2,12 +2,12 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 0 je gotova. Sledeća je Faza 1 (nalog i prijava).
+> **Trenutno:** kod za Fazu 1 je gotov, na Firebase-u. Čeka se Firebase projekat ([SETUP.md](SETUP.md)), pa test prijave na telefonu.
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | ✅ 12. 12. 2026 |
-| 1 | Nalog i prijava | ⏳ |
+| 1 | Nalog i prijava | 🔄 kod gotov; čeka Firebase podešavanje |
 | 2 | Snimanje aktivnosti | ⏳ |
 | 3 | Aktivnosti, detalji, pretraga i sinhronizacija | ⏳ |
 | 4 | Uvoz (Strava arhiva, GPX/TCX/FIT) | ⏳ |
@@ -28,19 +28,22 @@
 - [x] `RchApp`, `AppContainer`, `AppLocale`, tema (tamna i svetla), boje sportova, ikonica
 - [x] Oswald (promenljivi font, 172 KB, licenca u `assets/licenses/`)
 - [x] Stringovi: engleski i srpski latinica, ćirilica generisana pri build-u i test istih ključeva
-- [x] `supabase/` (config, prazne migracije i pgTAP testovi)
+- [x] Folder za server (prvo `supabase/`; u Fazi 1 zamenjen sa `firebase/`)
 - [x] Release build sa R8 prolazi (APK oko 1,2 MB)
 
 **Gotovo kad:** prazna aplikacija sa donjom navigacijom se pokreće na telefonu u sva tri jezika.
 
 ## Faza 1: Nalog i prijava
 
-- [ ] Migracija `core`: `profiles`, RLS, brisanje naloga
-- [ ] Google prijava (Credential Manager + Supabase ID token), odjava, ekran „Server nije podešen“
-- [ ] Podešavanja: jezik, težina (opciono), privatna zona za deljenje, odjava, brisanje naloga
-- [ ] **Ti:** Supabase projekat (EU, Frankfurt), pa `supabase link` i `supabase db push`
-- [ ] **Ti:** Google Cloud OAuth: Web klijent i Android klijenti (debug, upload i Play App Signing SHA-1)
-- [ ] **Ti:** u `local.properties` upisati `supabase.url`, `supabase.key`, `google.webClientId`
+- [x] Prelazak sa Supabase-a na Firebase (12. 12. 2026, SPEC §17)
+- [x] Firestore pravila: `users/{uid}` samo za vlasnika, provera polja; testovi u `firebase/tests/`
+- [x] Testovi pravila na Firestore emulatoru prolaze (`npm test` u `firebase/`, 16 testova)
+- [x] Google prijava (Credential Manager + Firebase Auth), odjava, ekran „Server nije podešen“
+- [x] Podešavanja: jezik, težina (opciono), privatna zona za deljenje, odjava, brisanje naloga
+- [ ] **Ti:** Firebase projekat, Firestore baza (Frankfurt), Google prijava, Android aplikacija sa debug SHA-1 ([SETUP.md](SETUP.md) §1–3)
+- [ ] **Ti:** u `local.properties` upisati `firebase.projectId`, `firebase.appId`, `firebase.apiKey`, `google.webClientId` (SETUP.md §4)
+- [ ] Objaviti Firestore pravila (`npm run deploy` u `firebase/`, SETUP.md §5)
+- [ ] Test na telefonu: prijava, težina, privatna zona, odjava, brisanje naloga
 
 **Gotovo kad:** prijava, odjava i brisanje naloga rade na telefonu (debug i release).
 
@@ -70,8 +73,9 @@
 
 ## Faza 3: Aktivnosti, detalji, pretraga i sinhronizacija
 
-- [ ] Migracija `activities` + Storage bucket `tracks` i politike
-- [ ] Sinhronizacija (WorkManager): slanje izmena, povlačenje novih, meko brisanje, trag na zahtev
+- [ ] Firestore: `users/{uid}/activities` i `tracks`, pravila i testovi, brisanje uz nalog
+- [ ] Sinhronizacija: upis u Room i Firestore, povlačenje novih pri pokretanju, meko brisanje, trag na zahtev
+- [ ] Upozorenje pri odjavi ako nešto nije poslato na server
 - [ ] Lista po mesecima sa zbirovima i mini mapama
 - [ ] Detalji: mapa, brojke, splitovi, grafikoni visine i tempa ili brzine, izmena i brisanje
 - [ ] Naziv mesta početka (Geocoder u pozadini)
@@ -122,6 +126,7 @@
 - [ ] Play listing (EN i SR), snimci ekrana, ikonica, feature grafika
 - [ ] Pravne stranice: privatnost, uslovi, brisanje naloga (GitHub Pages)
 - [ ] Data safety, deklaracija za lokaciju u foreground servisu (video), deklaracija za fitnes
+- [ ] Firebase: SHA-1 upload ključa i Play potpisa za `app.rch`, App Check (Play Integrity)
 - [ ] CI: svaki push na `main` šalje build na zatvoreno testiranje (kao ostali projekti)
 - [ ] Zatvoreno testiranje (ako Play nalog to traži: 12 testera tokom 14 dana), pa produkcija
 

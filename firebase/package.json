@@ -1,0 +1,15 @@
+{
+  "name": "rch-firebase",
+  "private": true,
+  "type": "module",
+  "description": "Firestore rules for RCH and their tests (run against the local Firestore emulator).",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-rch \"node --test tests/rules.test.mjs\"",
+    "deploy": "firebase deploy --only firestore:rules,firestore:indexes"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.0",
+    "firebase-tools": "^15.39.0"
+  }
+}

@@ -22,9 +22,10 @@ keystore.properties
 *.p12
 play-service-account*.json
 
-# Supabase CLI local state
-supabase/.temp/
-supabase/.branches/
+# Firebase CLI and emulator state
+firebase/node_modules/
+firebase/.firebase/
+firebase/*-debug.log
 .env
 
 # Claude Code: the shared settings.json is committed, personal overrides are not.

@@ -19,7 +19,7 @@
 ## 2. Principi
 
 1. **Telefon je glavni.** Snimanje i pregled rade bez interneta. Server čuva kopiju i vraća sve posle reinstalacije ili na novom telefonu.
-2. **Bez društvenog sloja.** Nema javnih profila, pretrage drugih korisnika ni rang lista. Svako vidi samo svoje podatke (RLS).
+2. **Bez društvenog sloja.** Nema javnih profila, pretrage drugih korisnika ni rang lista. Svako vidi samo svoje podatke (Firestore pravila).
 3. **Server čuva samo sirove podatke:** aktivnosti, GPS tragove i profil. Statistika, rekordi i medalje se računaju na telefonu iz aktivnosti. Zato uvoz stare istorije odmah daje i rekorde i medalje.
 4. **Podaci su korisnikovi.** Brisanje naloga briše sve sa servera.
 5. **Štedi bateriju.** GPS radi samo dok traje snimanje. Van aktivnosti nema praćenja u pozadini.
@@ -39,9 +39,9 @@
 
 ```
 Android (Compose, MapLibre, Room, foreground servis za snimanje)
-        │  supabase-kt (Auth, PostgREST, Storage) · WorkManager za sinhronizaciju
+        │  Firebase Auth · Firestore SDK (sam čuva i šalje izmene napravljene bez interneta)
         ▼
-Supabase: Postgres + RLS · Auth (Google) · Storage (GPS tragovi)
+Firebase: Auth (Google) · Cloud Firestore (profil, aktivnosti, GPS tragovi) · pravila pristupa
 ```
 
 ### 4.1 Tehnologije
@@ -50,11 +50,11 @@ Supabase: Postgres + RLS · Auth (Google) · Storage (GPS tragovi)
 - Ručni DI: `AppContainer` u `RchApp`.
 - Navigation Compose 2.10 sa `@Serializable` rutama.
 - Room 2.8: lokalna baza i glavni izvor podataka.
-- supabase-kt 3.9 (auth, postgrest, storage), Ktor OkHttp.
+- Firebase BoM 35.3 (Auth, Firestore), bez `google-services.json` i Google Services plugina: `FirebaseApp` se pravi iz vrednosti u `local.properties` (§4.3).
 - Credential Manager i `googleid` za Google prijavu (isto kao AdRate).
 - `play-services-location` (Fused Location) za GPS.
 - MapLibre Native Android sa OpenFreeMap stilom (bez API ključa). `MapSnapshotter` pravi mapu za sliku za deljenje.
-- WorkManager 2.12 za sinhronizaciju i uvoz.
+- WorkManager 2.12 za uvoz.
 - Garmin FIT SDK (Java) za FIT fajlove. GPX i TCX čitamo sami (`XmlPullParser`).
 - Grafikoni: sopstveni Compose `Canvas`, bez biblioteke.
 - Fontovi: Oswald za brojeve i naslove (ima ćirilicu), sistemski Roboto za tekst.
@@ -62,9 +62,9 @@ Supabase: Postgres + RLS · Auth (Google) · Storage (GPS tragovi)
 ### 4.2 Struktura
 
 ```
-supabase/migrations/   core (profili), activities, storage (+ tests/database pgTAP)
+firebase/      firestore.rules, indeksi, testovi pravila (Firestore emulator), `npm run deploy`
 app/src/main/java/app/rch/
-  data/       Room baza i DAO, Supabase klijent, repozitorijumi, sinhronizacija
+  data/       Room baza i DAO, Firebase (Auth, Firestore), repozitorijumi, sinhronizacija
   tracking/   TrackingService (foreground), izvor lokacije, filtriranje tačaka, auto-pauza, koraci, barometar
   domain/     računanje: distanca, splitovi, uspon, najbolji segmenti, rekordi, medalje, statistika
   importer/   Strava ZIP, GPX, TCX, FIT, mapiranje sportova, duplikati
@@ -81,18 +81,20 @@ Kao u AdRate-u: vrednosti dolaze iz `local.properties` (nije u git-u), a na CI-u
 
 | Ključ u `local.properties` | Env (CI) | Šta |
 |---|---|---|
-| `supabase.url` | `SUPABASE_URL` | adresa Supabase projekta |
-| `supabase.key` | `SUPABASE_KEY` | publishable (anon) ključ |
-| `google.webClientId` | `GOOGLE_WEB_CLIENT_ID` | OAuth **Web** client ID (i za Android prijavu) |
+| `firebase.projectId` | `FIREBASE_PROJECT_ID` | ID Firebase projekta |
+| `firebase.appId` | `FIREBASE_APP_ID` | App ID Android aplikacije (`1:…:android:…`) |
+| `firebase.apiKey` | `FIREBASE_API_KEY` | Web API key projekta (javni, nije tajna) |
+| `google.webClientId` | `GOOGLE_WEB_CLIENT_ID` | Web client ID koji Firebase napravi za Google prijavu |
 | `map.styleUrl` | `MAP_STYLE_URL` | opciono, podrazumevano OpenFreeMap „liberty“ (svetla) i „dark“ (tamna) |
 
-Build bez Supabase vrednosti ne pada: aplikacija prikazuje ekran „Server nije podešen“.
+Build bez Firebase vrednosti ne pada: aplikacija prikazuje ekran „Server nije podešen“.
 
 ### 4.4 Prijava
 
-Isto kao AdRate: samo Google nalog, Credential Manager vraća ID token sa nonce-om, a Supabase (`signInWith(IDToken)`) pravi sesiju.
+Samo Google nalog: Credential Manager vraća Google ID token, a Firebase Auth (`signInWithCredential`) pravi sesiju. Pri prvoj prijavi aplikacija pravi profil `users/{uid}` sa imenom sa Google naloga.
 - Prijava je obavezna pri prvom pokretanju. Posle toga aplikacija radi i bez interneta.
 - Pri odjavi se brišu lokalni podaci (posle provere da je sve poslato na server).
+- Brisanje naloga: Google još jednom potvrdi nalog (Firebase to traži pre brisanja), aplikacija obriše sve pod `users/{uid}` u Firestore-u, pa Firebase korisnika, pa lokalni keš.
 
 ## 5. Sportovi i merenja
 
@@ -237,27 +239,31 @@ Nije u prvoj verziji, jer su podaci i na telefonu i na serveru. Kasnije: GPX jed
 
 ## 11. Model podataka, sinhronizacija i bezbednost
 
-| Tabela | Sadržaj | Ko čita | Ko piše |
-|---|---|---|---|
-| `profiles` | ime, težina (opciono, za kalorije), podešavanja koja prate nalog | vlasnik | vlasnik |
-| `activities` | `id` (UUID sa telefona), sport, početak i vremenska zona, ukupno vreme i vreme u pokretu, distanca, uspon i spust, najmanja i najveća visina, prosečna i najveća brzina, koraci, kalorije, naslov, beleška, mesto, pojednostavljena ruta (encoded polyline), splitovi (`jsonb`), izvor (`recorded`, `strava`, `file`), `source_id`, `updated_at`, `deleted_at` | vlasnik | vlasnik |
+Cloud Firestore; sve čita i piše samo vlasnik.
 
-- **Storage:** privatni bucket `tracks`, putanja `<userId>/<activityId>.bin.gz`. Pun trag je u kompaktnom binarnom formatu sa gzip-om (oko 30 KB za sat vremena).
+| Putanja | Sadržaj |
+|---|---|
+| `users/{uid}` | ime, težina (opciono, za kalorije), privatna zona, `createdAt`, `updatedAt` |
+| `users/{uid}/activities/{id}` | `id` (UUID sa telefona), sport, početak i vremenska zona, ukupno vreme i vreme u pokretu, distanca, uspon i spust, najmanja i najveća visina, prosečna i najveća brzina, koraci, kalorije, naslov, beleška, mesto, pojednostavljena ruta (encoded polyline), splitovi (niz), izvor (`recorded`, `strava`, `file`), `sourceId`, `updatedAt`, `deletedAt` |
+| `users/{uid}/tracks/{id}` | pun trag u kompaktnom binarnom formatu sa gzip-om (oko 30 KB za sat vremena), polje tipa `Bytes`. Dokument može da ima najviše 1 MB, pa se veći trag deli na delove. |
+
+- **Tragovi nisu u Cloud Storage-u**, jer on od februara 2026. traži plaćeni Blaze plan. U Firestore-u ceo RCH ostaje na besplatnom Spark planu.
 - **Room (lokalno):** iste aktivnosti, tačke traga, keš izračunatih rekorda i medalja, oznaka `dirty` za sinhronizaciju.
 
 **Sinhronizacija:**
-- Svaka lokalna promena dobija `updated_at` i oznaku `dirty`.
-- WorkManager, kada ima mreže:
-  1. šalje promenjene aktivnosti (`upsert`) i tragove (Storage);
-  2. povlači promene sa servera novije od poslednje sinhronizacije.
+- Svaka lokalna promena ide u Room i odmah u Firestore, sa `updatedAt`. Firestore je čuva na telefonu i šalje kada ima mreže, i posle restarta telefona.
+- Povlačenje: pri pokretanju i posle prijave, aktivnosti sa `updatedAt` novijim od poslednje sinhronizacije idu u Room.
 - Konflikt rešava novija izmena (last write wins).
-- Brisanje je meko (`deleted_at`), da bi se prenelo na druge uređaje. Trag se briše odmah.
+- Brisanje je meko (`deletedAt`), da bi se prenelo na druge uređaje. Trag se briše odmah.
+- Room je izvor za ekrane i statistiku; Firestore-ov keš na telefonu služi samo za slanje i profil.
+- Pri odjavi se proverava da li je sve poslato (Firestore `waitForPendingWrites`). Ako nije, aplikacija upozorava.
 - Na novom telefonu prvo stižu aktivnosti bez tragova. Trag se skida kada se otvore detalji, ili u pozadini preko Wi-Fi-ja.
 
 **Bezbednost:**
-- RLS je uključen na svim tabelama: `user_id = auth.uid()` za čitanje i pisanje. `anon` nema nikakav pristup.
-- Storage politike dozvoljavaju samo folder `<userId>/`.
-- Brisanje naloga (kao u AdRate-u) briše tragove iz Storage-a, redove i korisnika.
+- Pravila u `firebase/firestore.rules`: svako čita i piše samo pod `users/{svoj uid}`, a sve ostalo je zabranjeno. Pravila proveravaju i polja i granice (težina 20–300 kg, privatna zona), a vremena dolaze sa servera.
+- Testovi pravila (`firebase/tests/`) rade na lokalnom Firestore emulatoru.
+- Brisanje naloga briše sve pod `users/{uid}`, pa korisnika (§4.4).
+- Pre objave: App Check, da tuđe aplikacije ne troše kvote projekta.
 
 ## 12. Izgled
 
@@ -301,8 +307,8 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 1. Agresivna štednja baterije (Xiaomi, Huawei, Samsung) može da prekine snimanje. Zato postoji uputstvo u aplikaciji i test na više telefona.
 2. Format Strava arhive nije javno dokumentovan i može da se promeni. Parser mora da preživi nepoznate kolone, a vreme i ruta se uzimaju iz samih fajlova.
 3. OpenFreeMap je besplatan servis bez garancije. Ako prestane da radi, menja se samo adresa stila (`map.styleUrl`).
-4. Besplatni Supabase ima oko 500 MB baze i 1 GB fajlova, i pauzira se posle 7 dana bez aktivnosti (proveriti aktuelne limite). Za javnu objavu treba računati na Pro (25 $ mesečno) iz donacija.
-5. SHA-1 ključa iz Play App Signing-a mora biti u Google OAuth-u, inače prijava ne radi u verziji sa Play-a.
+4. Besplatni Firebase (Spark) daje za ceo projekat 1 GB u Firestore-u, 50.000 čitanja i 20.000 upisa dnevno. Kada se kvota potroši, Firestore odbija zahteve do resetovanja, a aplikacija i dalje radi na telefonu. Pratiti potrošnju; za veći broj korisnika preći na Blaze (plaćanje po potrošnji) iz donacija.
+5. SHA-1 ključeva iz Play App Signing-a mora biti u Firebase-u (Android aplikacija `app.rch`), inače prijava ne radi u verziji sa Play-a.
 6. **Otvoreno:** šetnju (Walk) iz Strave preskočiti, uvesti kao planinarenje, ili dodati kao četvrti sport?
 7. **Otvoreno:** ime i paket `app.rch`. Provereno 12. 12. 2026: na Play-u nema aplikacije sa paketom `app.rch` niti fitnes aplikacije „RCH“. Pretraga „RCH“ pokazuje aplikacije bolnice Royal Children's Hospital (Melburn), pa se RCH teško nalazi samo po imenu. Konačno potvrditi pri pravljenju aplikacije u Play Console-u.
 
@@ -312,10 +318,11 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 |---|---|
 | 11. 12. 2026 | Radni naziv **RCH** (Run, Cycle, Hike). Samo Android. Besplatno, donacije kasnije. |
 | 11. 12. 2026 | Sportovi: trčanje, bicikl, planinarenje. Samo telefon, bez sata i pulsa. Samo kilometri. |
-| 11. 12. 2026 | Kotlin i Compose po šablonu AdRate-a. Supabase umesto Firebase-a: osnovni Firebase servisi se ne gase, ali Supabase već koristimo, a SQL je bolji za statistiku. Mape: MapLibre i OpenFreeMap. |
+| 11. 12. 2026 | Kotlin i Compose po šablonu AdRate-a. Supabase umesto Firebase-a: osnovni Firebase servisi se ne gase, ali Supabase već koristimo, a SQL je bolji za statistiku. Mape: MapLibre i OpenFreeMap. (Server je 12. 12. promenjen na Firebase, vidi dole.) |
 | 11. 12. 2026 | Individualna aplikacija: pretraga samo sopstvenih aktivnosti, deljenje samo slikom (opcija A). |
 | 11. 12. 2026 | Medalje: sve kategorije (rekordi, prvi put, nizovi, ukupno, mesečni izazovi). |
 | 11. 12. 2026 | Jezici: engleski, srpski ćirilica, srpski latinica. |
 | 12. 12. 2026 | Izgled odobren: tamna tema, 7 ekrana (artifact „RCH: predlog izgleda“). |
 | 11. 12. 2026 | Uvoz: NRC → Strava (alatka treće strane) → Strava arhiva → RCH. Bez izvoza u prvoj verziji, jer su podaci na telefonu i na serveru. |
+| 12. 12. 2026 | Server: **Firebase** (Auth i Firestore) umesto Supabase-a. Besplatni Supabase dozvoljava dva aktivna projekta po nalogu, a oba su zauzeta. RCH-u SQL ne treba, jer statistiku računa telefon. Firestore sam čuva i šalje izmene napravljene bez interneta, i ne pauzira se zbog neaktivnosti. GPS tragovi su u Firestore dokumentima, jer Cloud Storage traži Blaze plan. |
 | 12. 12. 2026 | Ćirilica se generiše pri build-u (Gradle zadatak), ne skriptom u `tools/`. Oswald je u aplikaciji kao jedan promenljivi font (OFL licenca ide uz aplikaciju). |

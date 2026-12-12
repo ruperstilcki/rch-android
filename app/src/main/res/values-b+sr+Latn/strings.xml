@@ -5,6 +5,8 @@
     <string name="action_back">Nazad</string>
     <string name="action_cancel">Otkaži</string>
     <string name="action_close">Zatvori</string>
+    <string name="action_delete">Obriši</string>
+    <string name="action_save">Sačuvaj</string>
     <string name="action_start">Start</string>
 
     <!-- Tabs -->
@@ -46,4 +48,45 @@
     <string name="theme_dark">Tamna</string>
     <string name="theme_light">Svetla</string>
     <string name="theme_system">Kao sistem</string>
+
+    <!-- Errors -->
+    <string name="error_network">Nema internet veze. Pokušaj ponovo kada budeš na mreži.</string>
+    <string name="error_generic">Nešto nije u redu. Pokušaj ponovo.</string>
+
+    <!-- Units -->
+    <string name="unit_m">%1$d m</string>
+    <string name="unit_km_int">%1$d km</string>
+    <string name="unit_kg">%1$s kg</string>
+    <string name="unit_kg_symbol">kg</string>
+
+    <!-- Server not set up (developer builds without local.properties) -->
+    <string name="not_configured_title">Server nije podešen</string>
+    <string name="not_configured_text">Ova verzija nema adresu servera. Upiši %1$s u %2$s i ponovo napravi aplikaciju.</string>
+
+    <!-- Sign-in -->
+    <string name="signin_title">Trči. Vozi. Planinari.</string>
+    <string name="signin_tagline">Snimaj aktivnosti, prati napredak i skupljaj medalje. Samo za tebe, bez pratilaca i lajkova.</string>
+    <string name="signin_google">Nastavi sa Google nalogom</string>
+    <string name="signin_note">Aktivnosti se čuvaju na telefonu i na tvom nalogu, pa ih na novom telefonu dobijaš nazad.</string>
+    <string name="signin_failed">Prijava nije uspela. Pokušaj ponovo.</string>
+    <string name="signin_not_configured">Google prijava nije podešena u ovoj verziji.</string>
+
+    <!-- Settings: account and activities -->
+    <string name="settings_account">Nalog</string>
+    <string name="settings_section_activities">Aktivnosti</string>
+    <string name="settings_section_app">Aplikacija</string>
+    <string name="settings_weight">Težina</string>
+    <string name="settings_weight_none">Nije uneta · služi samo za procenu kalorija</string>
+    <string name="weight_dialog_text">Služi samo za procenu kalorija. Ostavi prazno da je obrišeš.</string>
+    <string name="weight_invalid">Unesi težinu između 20 i 300 kg.</string>
+    <string name="settings_privacy_zone">Privatna zona</string>
+    <string name="settings_privacy_zone_text">početak i kraj rute se ne vide kada je deliš</string>
+    <string name="privacy_zone_dialog_text">Na slikama koje deliš ruta se ne vidi ovoliko blizu početka i kraja, da niko ne bi video gde živiš.</string>
+    <string name="privacy_zone_off">Isključena</string>
+    <string name="sign_out">Odjavi se</string>
+    <string name="sign_out_title">Odjaviti se?</string>
+    <string name="sign_out_text">Aktivnosti ostaju sačuvane na nalogu. Prijavi se ponovo da ih vidiš.</string>
+    <string name="delete_account">Obriši nalog</string>
+    <string name="delete_account_title">Obrisati nalog?</string>
+    <string name="delete_account_text">Nalog i sve aktivnosti, rekordi i medalje biće obrisani sa servera. Ovo ne može da se vrati. Google će prvo tražiti da potvrdiš nalog.</string>
 </resources>

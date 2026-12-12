@@ -12,7 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rch.data.ThemeMode
-import app.rch.ui.navigation.AppNavHost
+import app.rch.ui.navigation.AuthGate
 import app.rch.ui.theme.RchTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                 }
                 enableEdgeToEdge(style, style)
             }
-            RchTheme(dark) { AppNavHost() }
+            RchTheme(dark) { AuthGate() }
         }
     }
 }

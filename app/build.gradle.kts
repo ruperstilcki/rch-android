@@ -28,7 +28,8 @@ fun signingValue(key: String, env: String): String? =
     keystoreProperties.getProperty(key) ?: providers.environmentVariable(env).orNull
 
 // Backend config (SPEC §4.3): local.properties (not in git), or environment variables on CI.
-// A build without the Supabase values shows a "not configured" screen instead of crashing.
+// Firebase is set up from these values (no google-services.json, no Google Services plugin).
+// A build without them shows a "server not set up" screen instead of crashing.
 val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.isFile) file.inputStream().use { load(it) }
@@ -52,8 +53,9 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "SUPABASE_URL", "\"${config("supabase.url", "SUPABASE_URL")}\"")
-        buildConfigField("String", "SUPABASE_KEY", "\"${config("supabase.key", "SUPABASE_KEY")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${config("firebase.projectId", "FIREBASE_PROJECT_ID")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${config("firebase.appId", "FIREBASE_APP_ID")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${config("firebase.apiKey", "FIREBASE_API_KEY")}\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${config("google.webClientId", "GOOGLE_WEB_CLIENT_ID")}\"")
         buildConfigField("String", "MAP_STYLE_URL", "\"${config("map.styleUrl", "MAP_STYLE_URL")}\"")
     }
@@ -164,9 +166,9 @@ abstract class CyrillicStrings : DefaultTask() {
 
     private companion object {
         val KEEP = setOf(
-            "Google", "Play", "Nike", "Run", "Club", "Cycle", "Hike", "Android", "Supabase",
+            "Google", "Play", "Nike", "Run", "Club", "Cycle", "Hike", "Android",
             "OpenFreeMap", "MapLibre", "Instagram", "WhatsApp", "Viber", "Xiaomi", "Samsung", "Huawei",
-            "Health", "Connect", "English",
+            "Health", "Connect", "English", "Firebase", "Firestore",
         )
         // Words where "nj", "lj" or "dž" are two letters, not one.
         val EXCEPTIONS = mapOf("injekc" to "инјекц", "konjunk" to "конјунк", "nadživ" to "наджив", "podžup" to "поджуп")
@@ -207,6 +209,15 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.extended)
     debugImplementation(libs.compose.ui.tooling)
+
+    // Backend and Google sign-in (SPEC §4.4)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
