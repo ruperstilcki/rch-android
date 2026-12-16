@@ -198,7 +198,7 @@
 
     <!-- Activities (Phase 3) -->
     <string name="activities_empty_title">No activities yet</string>
-    <string name="activities_empty_text">Your runs, rides and hikes will appear here once you record them.</string>
+    <string name="activities_empty_text">Your runs, rides and hikes will appear here once you record or import them.</string>
     <string name="activities_no_match">No activity matches the search and filters.</string>
     <string name="activities_search">Search by name, note or place</string>
     <string name="activities_search_clear">Clear search</string>
@@ -231,4 +231,48 @@
     <string name="chart_elevation_description">Elevation chart, from %1$s to %2$s meters</string>
     <string name="chart_pace_description">Pace chart along the route</string>
     <string name="chart_speed_description">Speed chart along the route</string>
+
+    <!-- Import (SPEC §10) -->
+    <string name="import_title">Import</string>
+    <string name="import_open">Import activities</string>
+    <string name="import_open_text">Strava archive, GPX, TCX or FIT</string>
+    <string name="import_strava_title">Strava archive</string>
+    <string name="import_strava_text">Everything from Strava at once. On strava.com: Settings → My Account → Download or Delete Your Account → Request Your Archive. The ZIP comes by email: save it on the phone and choose it here.</string>
+    <string name="import_strava_pick">Choose ZIP</string>
+    <string name="import_files_title">GPX, TCX or FIT files</string>
+    <string name="import_files_text">From a watch, another app or a website, also as .gz. Other apps can send them straight here with Open with or Share → RCH.</string>
+    <string name="import_files_pick">Choose files</string>
+    <string name="import_inbox_title">Ready to import</string>
+    <string name="import_inbox_copying">Reading the files…</string>
+    <string name="import_inbox_unreadable">Not a GPX, TCX or FIT route</string>
+    <string name="import_inbox_no_sport">the file does not say the sport</string>
+    <string name="import_inbox_ask_sport">Sport for the files that do not say it</string>
+    <string name="import_inbox_wait">Another import is running; these can go after it.</string>
+    <string name="import_inbox_start">Import (%1$d)</string>
+    <string name="import_inbox_clear">Discard</string>
+    <string name="import_channel">Import</string>
+    <string name="import_running_title">Importing activities</string>
+    <string name="import_running_text">It goes on when you leave the app.</string>
+    <string name="import_reading">Getting ready…</string>
+    <string name="import_waiting">Waiting to start…</string>
+    <string name="import_progress">%1$d of %2$d</string>
+    <string name="import_done_title">Import finished</string>
+    <string name="import_failed_title">Import stopped</string>
+    <string name="import_cancelled">Import cancelled. What was already imported stays.</string>
+    <string name="import_report_imported">Imported %1$d</string>
+    <string name="import_report_duplicates">duplicates %1$d</string>
+    <string name="import_report_skipped">skipped %1$d (%2$s)</string>
+    <string name="import_report_without_map">without a map %1$d</string>
+    <string name="import_report_without_map_text">Without a map: Strava had no route for them, so only the totals came in.</string>
+    <string name="import_report_failed">Not read: %1$s</string>
+    <string name="import_report_more">(+%1$d)</string>
+    <string name="import_error_not_archive">This ZIP is not a Strava archive: it has no activities.csv.</string>
+    <string name="import_error_unreadable">The file could not be read to the end.</string>
+    <string name="import_error_signed_out">The account was signed out.</string>
+    <string name="import_type_swim">swimming</string>
+    <string name="import_type_walk">walking</string>
+    <string name="import_type_weights">weight training</string>
+    <string name="import_type_workout">workout</string>
+    <string name="import_type_yoga">yoga</string>
+    <string name="import_type_ski">skiing</string>
 </resources>

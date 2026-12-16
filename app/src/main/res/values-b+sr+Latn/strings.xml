@@ -195,7 +195,7 @@
 
     <!-- Aktivnosti (Faza 3) -->
     <string name="activities_empty_title">Još nema aktivnosti</string>
-    <string name="activities_empty_text">Trčanja, vožnje i šetnje koje snimiš pojaviće se ovde.</string>
+    <string name="activities_empty_text">Trčanja, vožnje i šetnje koje snimiš ili uveziš pojaviće se ovde.</string>
     <string name="activities_no_match">Nijedna aktivnost ne odgovara pretrazi i filterima.</string>
     <string name="activities_search">Pretraži po nazivu, belešci ili mestu</string>
     <string name="activities_search_clear">Obriši pretragu</string>
@@ -229,4 +229,48 @@
     <string name="chart_elevation_description">Grafikon visine, od %1$s do %2$s metara</string>
     <string name="chart_pace_description">Grafikon tempa duž rute</string>
     <string name="chart_speed_description">Grafikon brzine duž rute</string>
+
+    <!-- Uvoz (SPEC §10) -->
+    <string name="import_title">Uvoz</string>
+    <string name="import_open">Uvezi aktivnosti</string>
+    <string name="import_open_text">Strava arhiva, GPX, TCX ili FIT</string>
+    <string name="import_strava_title">Strava arhiva</string>
+    <string name="import_strava_text">Sve sa Strave odjednom. Na strava.com: Settings → My Account → Download or Delete Your Account → Request Your Archive. ZIP stiže mejlom: sačuvaj ga na telefonu i izaberi ga ovde.</string>
+    <string name="import_strava_pick">Izaberi ZIP</string>
+    <string name="import_files_title">Fajlovi GPX, TCX ili FIT</string>
+    <string name="import_files_text">Sa sata, iz druge aplikacije ili sa sajta, i kao .gz. Druge aplikacije mogu da ih pošalju pravo ovde preko „Otvori pomoću“ ili „Podeli“ → RCH.</string>
+    <string name="import_files_pick">Izaberi fajlove</string>
+    <string name="import_inbox_title">Spremno za uvoz</string>
+    <string name="import_inbox_copying">Čitam fajlove…</string>
+    <string name="import_inbox_unreadable">Nije trasa u formatu GPX, TCX ili FIT</string>
+    <string name="import_inbox_no_sport">u fajlu nema sporta</string>
+    <string name="import_inbox_ask_sport">Sport za fajlove u kojima ga nema</string>
+    <string name="import_inbox_wait">Drugi uvoz je u toku; ovi mogu posle njega.</string>
+    <string name="import_inbox_start">Uvezi (%1$d)</string>
+    <string name="import_inbox_clear">Odbaci</string>
+    <string name="import_channel">Uvoz</string>
+    <string name="import_running_title">Uvoz aktivnosti</string>
+    <string name="import_running_text">Nastavlja se i kad izađeš iz aplikacije.</string>
+    <string name="import_reading">Pripremam…</string>
+    <string name="import_waiting">Čeka da počne…</string>
+    <string name="import_progress">%1$d od %2$d</string>
+    <string name="import_done_title">Uvoz je završen</string>
+    <string name="import_failed_title">Uvoz je prekinut</string>
+    <string name="import_cancelled">Uvoz je otkazan. Ono što je već uvezeno ostaje.</string>
+    <string name="import_report_imported">Uvezeno %1$d</string>
+    <string name="import_report_duplicates">duplikati %1$d</string>
+    <string name="import_report_skipped">preskočeno %1$d (%2$s)</string>
+    <string name="import_report_without_map">bez mape %1$d</string>
+    <string name="import_report_without_map_text">Bez mape: Strava za njih nije imala trasu, pa su stigli samo zbirovi.</string>
+    <string name="import_report_failed">Nisu pročitani: %1$s</string>
+    <string name="import_report_more">(+%1$d)</string>
+    <string name="import_error_not_archive">Ovaj ZIP nije Strava arhiva: u njemu nema activities.csv.</string>
+    <string name="import_error_unreadable">Fajl nije mogao da se pročita do kraja.</string>
+    <string name="import_error_signed_out">Nalog je odjavljen.</string>
+    <string name="import_type_swim">plivanje</string>
+    <string name="import_type_walk">šetnja</string>
+    <string name="import_type_weights">teretana</string>
+    <string name="import_type_workout">trening</string>
+    <string name="import_type_yoga">joga</string>
+    <string name="import_type_ski">skijanje</string>
 </resources>

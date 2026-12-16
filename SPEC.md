@@ -55,7 +55,7 @@ Firebase: Auth (Google) · Cloud Firestore (profil, aktivnosti, GPS tragovi) · 
 - `play-services-location` (Fused Location) za GPS.
 - MapLibre Native Android sa OpenFreeMap stilom (bez API ključa). `MapSnapshotter` pravi mapu za sliku za deljenje.
 - WorkManager 2.12 za uvoz.
-- Garmin FIT SDK (Java) za FIT fajlove. GPX i TCX čitamo sami (`XmlPullParser`).
+- FIT, GPX i TCX čitamo sami: FIT sopstvenim čitačem binarnog formata, GPX i TCX SAX parserom (`javax.xml.parsers`), pa isti kod radi i u JVM testovima.
 - Grafikoni: sopstveni Compose `Canvas`, bez biblioteke.
 - Fontovi: Oswald za brojeve i naslove (ima ćirilicu), sistemski Roboto za tekst.
 
@@ -225,7 +225,16 @@ Korisnik je dobija ovako: Strava sajt → Settings → My Account → „Downloa
   - ostalo se preskače i navodi u izveštaju (šetnja je otvoreno pitanje, §16).
 - **Podaci:** naslov i opis dolaze iz CSV-a, a vreme i ruta iz samog fajla. Aktivnost bez fajla ulazi samo kao zbir iz CSV-a, bez mape.
 - **Duplikati:** preskače se aktivnost sa istim sportom, početkom ±2 min i distancom ±5 %. Strava ID se čuva u `source_id`, pa ponovni uvoz iste arhive ne pravi duplikate.
-- **Izveštaj na kraju:** „Uvezeno 412 · duplikati 38 · preskočeno 9 (plivanje 6, teretana 3)“.
+- **Izveštaj na kraju:** „Uvezeno 412 · duplikati 38 · preskočeno 9 (plivanje 6, teretana 3)“, i „bez mape N“ kad ih ima.
+- **Kako radi:**
+  - ZIP se čita dva puta: prvo samo `activities.csv` (može da bude bilo gde u arhivi), pa fajlovi koje CSV navodi;
+  - kolone se traže po imenu. Strava neke ponavlja: od dve „Distance“ druga je u metrima, a jedina je u kilometrima;
+  - tačke iz fajla prolaze kroz isti `RecordingEngine` kao snimanje, pa se distanca, vreme u pokretu, uspon i splitovi računaju isto. Segment u fajlu je ručna pauza, a praznina od 10 s ili više uz brzinu ispod praga kretanja je stajanje;
+  - duplikat se proverava dva puta: po podacima iz CSV-a, pa po početku i distanci iz samog fajla. Aktivnosti uvezene u istom uvozu se računaju, pa ista vožnja sa sata i telefona ulazi jednom;
+  - pre uvoza se povuče ono što je na serveru, da se vide i aktivnosti sa drugog telefona;
+  - čuva se u grupama od 25, a šalje na server na kraju. Otkazan uvoz zadržava ono što je već sačuvano;
+  - ono što prelazi granice servera (10 dana, 2000 km, 1000 splitova) se skraćuje, da bi aktivnost mogla da se pošalje;
+  - FIT fajl zna lokalno vreme, pa daje vremensku zonu; za GPX i TCX ostaje zona telefona.
 
 ### 10.2 Pojedinačni fajlovi
 
@@ -234,6 +243,9 @@ GPX, TCX i FIT (i `.gz`):
 - preko „Otvori pomoću“ ili „Podeli“ u RCH iz drugih aplikacija (intent filter).
 
 Sport se uzima iz fajla, a ako ga nema, aplikacija pita.
+
+- Fajl se kopira u keš aplikacije čim stigne (dok RCH sme da ga čita) i odmah pročita, da bi se znao sport. Ono što nije GPX, TCX ili FIT se navodi kao nečitljivo i ne uvozi se.
+- Intent filter prima i `application/octet-stream` i XML tipove, jer FIT i GPX iz drugih aplikacija retko stižu sa svojim tipom.
 
 ### 10.3 Nike Run Club
 
@@ -333,4 +345,5 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 | 12. 12. 2026 | Server: **Firebase** (Auth i Firestore) umesto Supabase-a. Besplatni Supabase dozvoljava dva aktivna projekta po nalogu, a oba su zauzeta. RCH-u SQL ne treba, jer statistiku računa telefon. Firestore sam čuva i šalje izmene napravljene bez interneta, i ne pauzira se zbog neaktivnosti. GPS tragovi su u Firestore dokumentima, jer Cloud Storage traži Blaze plan. |
 | 12. 12. 2026 | Ćirilica se generiše pri build-u (Gradle zadatak), ne skriptom u `tools/`. Oswald je u aplikaciji kao jedan promenljivi font (OFL licenca ide uz aplikaciju). |
 | 16. 12. 2026 | Snimanje (Faza 2): proračun u čistom Kotlinu (`RecordingEngine`) sa JVM testovima; servis samo drži obaveštenje i wake lock. Mapa: OpenFreeMap `liberty` i `dark`. Ćirilične jedinice: км/ч, ккал. |
+| 17. 12. 2026 | Uvoz (Faza 4): sopstveni FIT čitač umesto Garmin FIT SDK-a (bez nove zavisnosti; čita samo poruke record, event, session, sport i activity). Uvezene tačke idu kroz `RecordingEngine`, sa istim ublažavanjem kao snimanje (izmereno na šumnim tragovima telefona i retkim tragovima sata). Pravi fajlovi korisnika se ne stavljaju u javni repo: testovi koriste sintetičke fajlove, a pravi idu u `private-tracks/` (git ga ignoriše). |
 | 16. 12. 2026 | Sinhronizacija (Faza 3): aktivnost ima dva vremena, `editedAt` sa telefona za rešavanje konflikta i `updatedAt` sa servera za povlačenje, pa netačan sat telefona ne preskače izmene. Trag je u delovima `tracks/{id}_{deo}`. Mini mape u listi se crtaju bez pločica, iz rute. Pretraga ne razlikuje ćirilicu, latinicu ni kvačice. Odjava briše lokalnu bazu. |

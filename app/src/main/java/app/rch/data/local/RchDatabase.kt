@@ -13,6 +13,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Upsert
@@ -23,6 +24,7 @@ import app.rch.domain.PauseInterval
 import app.rch.domain.Sample
 import app.rch.domain.Split
 import app.rch.domain.TrackPoint
+import app.rch.importer.Existing
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 
@@ -78,6 +80,8 @@ data class ActivityEntity(
 ) {
     companion object {
         const val SOURCE_RECORDED = "recorded"
+        const val SOURCE_STRAVA = "strava"
+        const val SOURCE_FILE = "file"
     }
 }
 
@@ -170,6 +174,20 @@ interface ActivityDao {
 
     @Upsert
     suspend fun setSyncValue(value: SyncValue)
+
+    /** What the duplicate check of an import compares (SPEC §10.1). */
+    @Query("SELECT sport, startTime, distanceM, source, sourceId FROM activities WHERE status = '${ActivityStatus.SAVED}' AND deletedAt IS NULL")
+    suspend fun forDuplicates(): List<Existing>
+
+    @Upsert
+    suspend fun upsertAll(activities: List<ActivityEntity>)
+
+    /** A batch of imported activities with their tracks, all or nothing. */
+    @Transaction
+    suspend fun insertImported(activities: List<ActivityEntity>, points: List<TrackPointEntity>) {
+        upsertAll(activities)
+        insertPoints(points)
+    }
 }
 
 class Converters {

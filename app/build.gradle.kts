@@ -234,6 +234,9 @@ dependencies {
     implementation(libs.core.location.altitude)
     implementation(libs.maplibre)
 
+    // Import (SPEC §10): a background job with progress in a notification
+    implementation(libs.work.runtime)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }

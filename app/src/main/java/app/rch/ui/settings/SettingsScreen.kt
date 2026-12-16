@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MonitorWeight
@@ -79,7 +80,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onImport: () -> Unit) {
     val context = LocalContext.current
     val activity = context as? Activity
     val container = appContainer()
@@ -126,6 +127,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     ?: stringResource(R.string.settings_privacy_zone_text),
                 onClick = { dialog = Dialog.ZONE }.takeIf { profile != null },
             )
+            SettingRow(Icons.Outlined.FileDownload, stringResource(R.string.import_open), stringResource(R.string.import_open_text), onClick = onImport)
             SettingRow(
                 Icons.Outlined.BatteryAlert,
                 stringResource(R.string.settings_battery),

@@ -26,11 +26,13 @@ import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -91,7 +93,7 @@ import java.util.Locale
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun ActivitiesScreen(onOpen: (String) -> Unit) {
+fun ActivitiesScreen(onOpen: (String) -> Unit, onImport: () -> Unit) {
     val repo = appContainer().activities
     val all by repo.activities.collectAsStateWithLifecycle(initialValue = null)
     val syncing by repo.syncing.collectAsStateWithLifecycle()
@@ -108,8 +110,11 @@ fun ActivitiesScreen(onOpen: (String) -> Unit) {
     val locale = appLocale
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Box(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp).height(44.dp), contentAlignment = Alignment.CenterStart) {
-            ScreenTitle(stringResource(R.string.tab_activities))
+        Row(Modifier.padding(start = 18.dp, end = 6.dp, top = 16.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            ScreenTitle(stringResource(R.string.tab_activities), Modifier.weight(1f))
+            IconButton(onClick = onImport) {
+                Icon(Icons.Outlined.FileDownload, contentDescription = stringResource(R.string.import_open))
+            }
         }
         if (!all.isNullOrEmpty()) {
             SearchField(query, onChange = { query = it }, Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
@@ -126,7 +131,9 @@ fun ActivitiesScreen(onOpen: (String) -> Unit) {
         ) {
             when {
                 all == null || groups == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                all.isNullOrEmpty() -> Message(Icons.AutoMirrored.Outlined.List, R.string.activities_empty_title, R.string.activities_empty_text)
+                all.isNullOrEmpty() -> Message(Icons.AutoMirrored.Outlined.List, R.string.activities_empty_title, R.string.activities_empty_text) {
+                    FilledTonalButton(onClick = onImport) { Text(stringResource(R.string.import_open)) }
+                }
                 groups.isEmpty() -> Message(Icons.Outlined.SearchOff, R.string.activities_no_match, null)
                 else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                     groups.forEach { group ->
@@ -311,7 +318,12 @@ private fun Number(value: String, unit: String?) {
 }
 
 @Composable
-private fun Message(icon: androidx.compose.ui.graphics.vector.ImageVector, @StringRes title: Int, @StringRes text: Int?) {
+private fun Message(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    @StringRes title: Int,
+    @StringRes text: Int?,
+    action: (@Composable () -> Unit)? = null,
+) {
     // Scrollable, so pulling down to refresh works on an empty list too.
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         item {
@@ -327,6 +339,10 @@ private fun Message(icon: androidx.compose.ui.graphics.vector.ImageVector, @Stri
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+            }
+            if (action != null) {
+                Spacer(Modifier.height(20.dp))
+                action()
             }
         }
     }

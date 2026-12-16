@@ -12,3 +12,4 @@ import kotlinx.serialization.Serializable
 @Serializable data object RecordRoute
 @Serializable data object SettingsRoute
 @Serializable data class ActivityDetailRoute(val id: String)
+@Serializable data object ImportRoute

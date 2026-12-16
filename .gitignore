@@ -30,3 +30,6 @@ firebase/*-debug.log
 
 # Claude Code: the shared settings.json is committed, personal overrides are not.
 .claude/settings.local.json
+
+# Your own GPX, TCX, FIT and Strava ZIP files for PrivateFilesTest: never commit (the repo is public)
+/private-tracks/

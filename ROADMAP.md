@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 3 je gotova i proverena na telefonu (reinstalacija vraća aktivnosti i tragove). Iz Faze 2 ostaje test napolju (tabela u Fazi 2). Sledeća je Faza 4.
+> **Trenutno:** Faza 4 (uvoz) je napisana i proverena na telefonu bez upisa u nalog. Za kraj faze treba tvoja Strava arhiva (uvoz cele arhive, pa ponovni uvoz bez duplikata). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -92,12 +92,15 @@
 
 ## Faza 4: Uvoz
 
-- [ ] Parseri: GPX, TCX, FIT (Garmin FIT SDK), `.gz`
-- [ ] Strava ZIP: `activities.csv`, mapiranje sportova, aktivnosti bez fajla, duplikati, izveštaj
-- [ ] Uvoz u WorkManager poslu sa napretkom u obaveštenju
-- [ ] „Otvori pomoću“ i „Podeli“ u RCH za pojedinačne fajlove
-- [ ] JVM testovi parsera na pravim fajlovima
+- [x] Parseri: GPX, TCX, FIT (sopstveni čitač, bez Garmin FIT SDK-a), `.gz`
+- [x] Strava ZIP: `activities.csv`, mapiranje sportova, aktivnosti bez fajla, duplikati, izveštaj
+- [x] Uvoz u WorkManager poslu sa napretkom u obaveštenju
+- [x] „Otvori pomoću“ i „Podeli“ u RCH za pojedinačne fajlove
+- [x] Ekran „Uvoz“: ikonica na listi aktivnosti, dugme na praznoj listi i red u podešavanjima
+- [x] JVM testovi na sintetičkim fajlovima (GPX, TCX, FIT, ZIP u stilu Strave). Pravi fajlovi idu u `private-tracks/`, koji git ignoriše (repo je javan); `PrivateFilesTest` ih tada čita i proverava ponovni uvoz.
+- [x] Provera na telefonu bez upisa: ekran, ZIP koji nije Strava arhiva, izbor više fajlova (sport, nečitljiv fajl, pitanje za sport), „Otvori pomoću“ iz aplikacije Files
 - [ ] **Ti:** prebaciti sve iz NRC-a u Stravu, pa zatražiti Strava arhivu
+- [ ] Provera na telefonu sa tvojom arhivom: ceo uvoz, obaveštenje sa napretkom, ponovni uvoz bez duplikata
 
 **Gotovo kad:** tvoja cela Strava arhiva je uvezena, a ponovni uvoz ne pravi nijedan duplikat.
 

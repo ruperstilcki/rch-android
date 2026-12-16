@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +57,7 @@ import app.rch.ui.common.appContainer
 import app.rch.ui.history.ActivitiesScreen
 import app.rch.ui.history.ActivityDetailScreen
 import app.rch.ui.home.HomeScreen
+import app.rch.ui.importer.ImportScreen
 import app.rch.ui.medals.MedalsScreen
 import app.rch.ui.record.RecordScreen
 import app.rch.ui.record.RecoveryDialog
@@ -82,7 +84,10 @@ fun AppNavHost() {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val showTabs = destination != null && (leftTabs + rightTabs).any { destination.hasRoute(it.routeClass) }
-    val recorder = appContainer().recorder
+    val container = appContainer()
+    val recorder = container.recorder
+    val inbox = container.importInbox
+    val openImport by inbox.openRequested.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var unfinished by remember { mutableStateOf<ActivityEntity?>(null) }
 
@@ -96,6 +101,14 @@ fun AppNavHost() {
         }
     }
 
+    // Files from "Open with" or "Share", or a tap on the import notification (SPEC §10.2).
+    LaunchedEffect(openImport) {
+        if (openImport) {
+            nav.navigate(ImportRoute) { launchSingleTop = true }
+            inbox.opened()
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
@@ -106,11 +119,14 @@ fun AppNavHost() {
     ) { padding ->
         NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             composable<HomeRoute> { HomeScreen(onSettings = { nav.navigate(SettingsRoute) }) }
-            composable<ActivitiesRoute> { ActivitiesScreen(onOpen = { nav.navigate(ActivityDetailRoute(it)) }) }
+            composable<ActivitiesRoute> {
+                ActivitiesScreen(onOpen = { nav.navigate(ActivityDetailRoute(it)) }, onImport = { nav.navigate(ImportRoute) })
+            }
             composable<StatsRoute> { StatsScreen() }
             composable<MedalsRoute> { MedalsScreen() }
             composable<RecordRoute> { RecordScreen(onClose = { nav.popBackStack() }) }
-            composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+            composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }, onImport = { nav.navigate(ImportRoute) }) }
+            composable<ImportRoute> { ImportScreen(onBack = { nav.popBackStack() }) }
             composable<ActivityDetailRoute> { entry ->
                 ActivityDetailScreen(entry.toRoute<ActivityDetailRoute>().id, onBack = { nav.popBackStack() })
             }

@@ -38,7 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -268,8 +268,11 @@ private fun speedOf(split: Split) = if (split.movingMs > 0) split.distanceM / (s
 
 /** "Morning run", "Večernja vožnja"…: by the start hour, with Serbian gender agreement in the strings. */
 @Composable
-fun autoTitle(sport: Sport, startTime: Long): String {
-    val titles = stringArrayResource(
+fun autoTitle(sport: Sport, startTime: Long): String = autoTitle(LocalResources.current, sport, startTime)
+
+/** [autoTitle] outside a screen, as for imports. */
+fun autoTitle(resources: android.content.res.Resources, sport: Sport, startTime: Long): String {
+    val titles = resources.getStringArray(
         when (sport) {
             Sport.RUN -> R.array.auto_title_run
             Sport.RIDE -> R.array.auto_title_ride

@@ -16,6 +16,8 @@ import app.rch.domain.Sport
 import app.rch.domain.TrackCodec
 import app.rch.domain.TrackPoint
 import app.rch.domain.routeOf
+import app.rch.importer.Existing
+import app.rch.importer.Imported
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
@@ -40,6 +42,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -130,6 +133,35 @@ class ActivityRepository(
         val tracks = collection(uid, ActivityDocs.TRACKS)
         // A track has at most MAX_PARTS parts; deleting a part that is not there costs nothing.
         firestore.batch().apply { repeat(MAX_PARTS) { delete(tracks.document("${id}_$it")) } }.commit()
+    }
+
+    // ---- Import ----------------------------------------------------------------------------------
+
+    /**
+     * Before an import (SPEC §10.1): first what changed on the server, so the duplicate check also
+     * sees activities from another phone; offline, what this phone has.
+     */
+    suspend fun existingForImport(uid: String): List<Existing> {
+        val dao = daoIfSignedIn(uid) ?: return emptyList()
+        syncLock.withLock { attempt { download(uid, dao) } }
+        return daoIfSignedIn(uid)?.forDuplicates().orEmpty()
+    }
+
+    /** Keeps imported activities on the phone; [sendImported] sends them. False once [uid] signed out. */
+    suspend fun saveImported(uid: String, items: List<Imported>): Boolean {
+        val dao = daoIfSignedIn(uid) ?: return false
+        val points = withContext(Dispatchers.Default) {
+            items.flatMap { item -> item.points.mapIndexed { i, p -> TrackPointEntity.from(item.activity.id, i, p) } }
+        }
+        dao.insertImported(items.map { it.activity }, points)
+        return true
+    }
+
+    /** After an import: everything to the server, then place names for the newest few. */
+    suspend fun sendImported(uid: String) {
+        val dao = daoIfSignedIn(uid) ?: return
+        syncLock.withLock { attempt { sendUnsent(uid, dao) } }
+        scope.launch { attempt { fillPlaces(uid) } }
     }
 
     // ---- Track -----------------------------------------------------------------------------------

@@ -217,6 +217,21 @@ class RecordingEngine(
     /** Moves the clock without a fix, so the timer runs while GPS is quiet. */
     fun tick(now: Long) = advance(now)
 
+    /**
+     * For imported files: the device kept no fixes until [until] because it stood still (its own
+     * auto-pause). The time counts as standing, and the small move across the gap is not distance.
+     */
+    fun standStill(until: Long) {
+        if (moving) {
+            moving = false
+            belowSince = null
+            distanceHistory.clear()
+            speedHistory.clear()
+            recentSpeeds.clear()
+        }
+        advance(until)
+    }
+
     fun pause(time: Long) {
         if (manualPaused) return
         advance(time)
