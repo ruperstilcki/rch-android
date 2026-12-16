@@ -250,20 +250,20 @@ Cloud Firestore; sve čita i piše samo vlasnik.
 | Putanja | Sadržaj |
 |---|---|
 | `users/{uid}` | ime, težina (opciono, za kalorije), privatna zona, `createdAt`, `updatedAt` |
-| `users/{uid}/activities/{id}` | `id` (UUID sa telefona), sport, početak i vremenska zona, ukupno vreme i vreme u pokretu, distanca, uspon i spust, najmanja i najveća visina, prosečna i najveća brzina, koraci, kalorije, naslov, beleška, mesto, pojednostavljena ruta (encoded polyline), splitovi (niz), izvor (`recorded`, `strava`, `file`), `sourceId`, `updatedAt`, `deletedAt` |
-| `users/{uid}/tracks/{id}` | pun trag u kompaktnom binarnom formatu sa gzip-om (oko 30 KB za sat vremena), polje tipa `Bytes`. Dokument može da ima najviše 1 MB, pa se veći trag deli na delove. |
+| `users/{uid}/activities/{id}` | `id` (UUID sa telefona), sport, početak i vremenska zona, ukupno vreme i vreme u pokretu, distanca, uspon i spust, najmanja i najveća visina, prosečna i najveća brzina, koraci, kalorije, naslov (do 80 znakova), beleška (do 1000), mesto (do 120; `null` dok se ne potraži, prazno ako ga nema), pojednostavljena ruta (encoded polyline, do 1500 tačaka), splitovi (niz), izvor (`recorded`, `strava`, `file`), `sourceId`, `editedAt` (vreme izmene na telefonu), `updatedAt` (vreme servera), `deletedAt` |
+| `users/{uid}/tracks/{id}_{deo}` | pun trag u kompaktnom binarnom formatu sa gzip-om (oko 30 KB za sat vremena), polje `data` tipa `Bytes`, plus `activityId`, `part`, `parts` i `format`. Dokument može da ima najviše 1 MB, pa se trag deli na delove od 900 KB, najviše 20. |
 
 - **Tragovi nisu u Cloud Storage-u**, jer on od februara 2026. traži plaćeni Blaze plan. U Firestore-u ceo RCH ostaje na besplatnom Spark planu.
 - **Room (lokalno):** iste aktivnosti, tačke traga, keš izračunatih rekorda i medalja, oznaka `dirty` za sinhronizaciju.
 
 **Sinhronizacija:**
-- Svaka lokalna promena ide u Room i odmah u Firestore, sa `updatedAt`. Firestore je čuva na telefonu i šalje kada ima mreže, i posle restarta telefona.
-- Povlačenje: pri pokretanju i posle prijave, aktivnosti sa `updatedAt` novijim od poslednje sinhronizacije idu u Room.
-- Konflikt rešava novija izmena (last write wins).
+- Svaka lokalna promena ide u Room (sa oznakom `dirty`) i odmah u Firestore. Firestore je čuva na telefonu i šalje kada ima mreže, i posle restarta telefona. Kad server potvrdi, oznaka se skida.
+- Povlačenje: pri pokretanju, posle prijave i na povlačenje liste nadole. Prvo se šalje sve što čeka, pa stižu aktivnosti čiji je serverski `updatedAt` noviji od poslednjeg viđenog (čuva se tačno, u nanosekundama).
+- Konflikt rešava novija izmena po `editedAt` (last write wins): neposlata izmena na telefonu ostaje ako je novija od one sa servera.
 - Brisanje je meko (`deletedAt`), da bi se prenelo na druge uređaje. Trag se briše odmah.
 - Room je izvor za ekrane i statistiku; Firestore-ov keš na telefonu služi samo za slanje i profil.
-- Pri odjavi se proverava da li je sve poslato (Firestore `waitForPendingWrites`). Ako nije, aplikacija upozorava.
-- Na novom telefonu prvo stižu aktivnosti bez tragova. Trag se skida kada se otvore detalji, ili u pozadini preko Wi-Fi-ja.
+- Pri odjavi se šalje sve što čeka i proverava da li je stiglo (Firestore `waitForPendingWrites`, do 5 s). Ako nije, aplikacija kaže koliko aktivnosti nije na serveru i nudi „Ipak se odjavi“. Odjava briše lokalnu bazu tog naloga (§4.4).
+- Na novom telefonu prvo stižu aktivnosti bez tragova. Trag se skida kada se otvore detalji i ostaje na telefonu. Preuzimanje u pozadini preko Wi-Fi-ja je za kasnije.
 
 **Bezbednost:**
 - Pravila u `firebase/firestore.rules`: svako čita i piše samo pod `users/{svoj uid}`, a sve ostalo je zabranjeno. Pravila proveravaju i polja i granice (težina 20–300 kg, privatna zona), a vremena dolaze sa servera.
@@ -333,3 +333,4 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 | 12. 12. 2026 | Server: **Firebase** (Auth i Firestore) umesto Supabase-a. Besplatni Supabase dozvoljava dva aktivna projekta po nalogu, a oba su zauzeta. RCH-u SQL ne treba, jer statistiku računa telefon. Firestore sam čuva i šalje izmene napravljene bez interneta, i ne pauzira se zbog neaktivnosti. GPS tragovi su u Firestore dokumentima, jer Cloud Storage traži Blaze plan. |
 | 12. 12. 2026 | Ćirilica se generiše pri build-u (Gradle zadatak), ne skriptom u `tools/`. Oswald je u aplikaciji kao jedan promenljivi font (OFL licenca ide uz aplikaciju). |
 | 16. 12. 2026 | Snimanje (Faza 2): proračun u čistom Kotlinu (`RecordingEngine`) sa JVM testovima; servis samo drži obaveštenje i wake lock. Mapa: OpenFreeMap `liberty` i `dark`. Ćirilične jedinice: км/ч, ккал. |
+| 16. 12. 2026 | Sinhronizacija (Faza 3): aktivnost ima dva vremena, `editedAt` sa telefona za rešavanje konflikta i `updatedAt` sa servera za povlačenje, pa netačan sat telefona ne preskače izmene. Trag je u delovima `tracks/{id}_{deo}`. Mini mape u listi se crtaju bez pločica, iz rute. Pretraga ne razlikuje ćirilicu, latinicu ni kvačice. Odjava briše lokalnu bazu. |

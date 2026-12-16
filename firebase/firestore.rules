@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // RCH (SPEC §11): every user reads and writes only their own data under users/{uid}.
-// Everything not matched here is denied. Phase 3 adds activities and tracks under users/{uid}.
+// Everything not matched here is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -19,6 +19,61 @@ service cloud.firestore {
         && p.updatedAt == request.time;
     }
 
+    function optNumber(a, key) {
+      return !(key in a) || a[key] == null || a[key] is number;
+    }
+
+    function optInt(a, key) {
+      return !(key in a) || a[key] == null || a[key] is int;
+    }
+
+    function optString(a, key, max) {
+      return !(key in a) || a[key] == null || (a[key] is string && a[key].size() <= max);
+    }
+
+    // One activity (ActivityDocs.kt). Times on the phone are milliseconds; updatedAt is the server's.
+    function validActivity(a, id) {
+      return a.keys().hasOnly(['id', 'sport', 'startTime', 'zoneId', 'endTime', 'elapsedMs', 'activeMs',
+            'movingMs', 'distanceM', 'ascentM', 'descentM', 'minAltM', 'maxAltM', 'avgSpeed', 'maxSpeed',
+            'steps', 'avgCadence', 'calories', 'title', 'note', 'place', 'source', 'sourceId', 'route',
+            'splits', 'editedAt', 'deletedAt', 'updatedAt'])
+        && a.keys().hasAll(['id', 'sport', 'startTime', 'zoneId', 'elapsedMs', 'movingMs', 'distanceM',
+            'title', 'source', 'editedAt', 'updatedAt'])
+        && a.id == id
+        && a.sport in ['run', 'ride', 'hike']
+        && a.startTime is int
+        && a.zoneId is string && a.zoneId.size() <= 64
+        && a.elapsedMs is int && a.elapsedMs >= 0 && a.elapsedMs <= 864000000
+        && a.movingMs is int && a.movingMs >= 0 && a.movingMs <= 864000000
+        && optInt(a, 'activeMs') && optInt(a, 'endTime') && optInt(a, 'steps')
+        && a.distanceM is number && a.distanceM >= 0 && a.distanceM <= 2000000
+        && optNumber(a, 'ascentM') && optNumber(a, 'descentM')
+        && optNumber(a, 'minAltM') && optNumber(a, 'maxAltM')
+        && optNumber(a, 'avgSpeed') && optNumber(a, 'maxSpeed')
+        && optNumber(a, 'avgCadence') && optNumber(a, 'calories')
+        && a.title is string && a.title.size() <= 80
+        && optString(a, 'note', 1000) && optString(a, 'place', 120)
+        && a.source in ['recorded', 'strava', 'file']
+        && optString(a, 'sourceId', 200)
+        && optString(a, 'route', 200000)
+        && (!('splits' in a) || (a.splits is list && a.splits.size() <= 1000))
+        && a.editedAt is int
+        && optInt(a, 'deletedAt')
+        && a.updatedAt == request.time;
+    }
+
+    // One part of a full track (TrackCodec.kt): gzip bytes, at most 900 KB a part, id "<activity>_<part>".
+    function validTrack(t, trackId) {
+      return t.keys().hasOnly(['activityId', 'part', 'parts', 'format', 'data', 'updatedAt'])
+        && t.activityId is string && t.activityId.size() <= 64
+        && t.part is int && t.parts is int
+        && t.part >= 0 && t.part < t.parts && t.parts <= 20
+        && trackId == t.activityId + '_' + string(t.part)
+        && t.format == 1
+        && t.data is bytes && t.data.size() <= 900000
+        && t.updatedAt == request.time;
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create: if isOwner(uid)
@@ -27,6 +82,17 @@ service cloud.firestore {
       allow update: if isOwner(uid)
         && validProfile(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // Deleting is soft (deletedAt) so other phones learn of it; a real delete is for account deletion.
+    match /users/{uid}/activities/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validActivity(request.resource.data, id);
+    }
+
+    match /users/{uid}/tracks/{trackId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validTrack(request.resource.data, trackId);
     }
   }
 }

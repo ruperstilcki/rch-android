@@ -34,6 +34,7 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point
 
@@ -128,8 +129,13 @@ fun RouteMap(
 
     LaunchedEffect(style, position) {
         val s = style ?: return@LaunchedEffect
-        val here = position ?: return@LaunchedEffect
-        s.getSourceAs<GeoJsonSource>(POSITION)?.setGeoJson(Point.fromLngLat(here.lon, here.lat))
+        val source = s.getSourceAs<GeoJsonSource>(POSITION) ?: return@LaunchedEffect
+        val here = position
+        if (here == null) {
+            source.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
+            return@LaunchedEffect
+        }
+        source.setGeoJson(Point.fromLngLat(here.lon, here.lat))
         if (follow) {
             val target = LatLng(here.lat, here.lon)
             if (centered) {

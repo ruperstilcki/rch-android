@@ -19,7 +19,6 @@
     <!-- Placeholders until the phase that fills the screen (ROADMAP.md) -->
     <string name="coming_soon">Coming soon</string>
     <string name="coming_phase">Phase %1$d</string>
-    <string name="coming_phases">Phases %1$d–%2$d</string>
 
     <!-- Home -->
     <string name="home_week_title">This week</string>
@@ -27,7 +26,6 @@
     <string name="home_placeholder">Your weekly summary, latest activity, monthly challenge and next medal will be here.</string>
 
     <!-- Activities, statistics, medals -->
-    <string name="activities_placeholder">Your activities, search and import from Strava will be here.</string>
     <string name="stats_placeholder">Totals by week, month and year, charts and active days will be here.</string>
     <string name="medals_placeholder">Personal records, streaks, total distance and monthly challenges will be here.</string>
 
@@ -188,7 +186,49 @@
     <string name="sign_out">Sign out</string>
     <string name="sign_out_title">Sign out?</string>
     <string name="sign_out_text">Your activities stay saved in your account. Sign in again to see them.</string>
+    <string name="sign_out_checking">Checking that all your activities are on the server…</string>
+    <string name="sign_out_anyway">Sign out anyway</string>
+    <plurals name="sign_out_unsent">
+        <item quantity="one">%d activity is not on the server yet, probably because there is no internet. If you sign out now, it will be lost.</item>
+        <item quantity="other">%d activities are not on the server yet, probably because there is no internet. If you sign out now, they will be lost.</item>
+    </plurals>
     <string name="delete_account">Delete account</string>
     <string name="delete_account_title">Delete account?</string>
     <string name="delete_account_text">Your account and all your activities, records and medals will be deleted from the server. This cannot be undone. Google will ask you to confirm your account first.</string>
+
+    <!-- Activities (Phase 3) -->
+    <string name="activities_empty_title">No activities yet</string>
+    <string name="activities_empty_text">Your runs, rides and hikes will appear here once you record them.</string>
+    <string name="activities_no_match">No activity matches the search and filters.</string>
+    <string name="activities_search">Search by name, note or place</string>
+    <string name="activities_search_clear">Clear search</string>
+    <plurals name="activities_count">
+        <item quantity="one">%d activity</item>
+        <item quantity="other">%d activities</item>
+    </plurals>
+    <string name="period_all">Any time</string>
+    <string name="period_week">This week</string>
+    <string name="period_month">This month</string>
+    <string name="period_year">This year</string>
+    <string name="period_last_year">Last year</string>
+    <string name="distance_any">Any distance</string>
+    <string name="distance_under_5">Under 5 km</string>
+    <string name="distance_5_10">5–10 km</string>
+    <string name="distance_10_20">10–20 km</string>
+    <string name="distance_over_20">Over 20 km</string>
+    <string name="detail_edit">Edit</string>
+    <string name="detail_edit_title">Edit activity</string>
+    <string name="detail_sport">Sport</string>
+    <string name="detail_delete_title">Delete this activity?</string>
+    <string name="detail_delete_text">It will be removed from this phone and from your account. This can’t be undone.</string>
+    <string name="detail_track_offline">The charts need the full track, which downloads when you’re online.</string>
+    <string name="detail_track_retry">Try again</string>
+    <string name="detail_not_found">This activity no longer exists.</string>
+    <string name="chart_elevation">Elevation</string>
+    <string name="chart_range">%1$s–%2$s</string>
+    <string name="chart_avg">avg %1$s</string>
+    <string name="chart_at_km">at %1$s km</string>
+    <string name="chart_elevation_description">Elevation chart, from %1$s to %2$s meters</string>
+    <string name="chart_pace_description">Pace chart along the route</string>
+    <string name="chart_speed_description">Speed chart along the route</string>
 </resources>

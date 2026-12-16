@@ -11,3 +11,4 @@ import kotlinx.serialization.Serializable
 // Full screen, without the tab bar
 @Serializable data object RecordRoute
 @Serializable data object SettingsRoute
+@Serializable data class ActivityDetailRoute(val id: String)

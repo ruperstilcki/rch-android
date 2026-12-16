@@ -45,6 +45,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -196,18 +198,14 @@ fun SettingsScreen(onBack: () -> Unit) {
             },
             onDismiss = { dialog = Dialog.NONE },
         )
-        Dialog.SIGN_OUT -> AlertDialog(
-            onDismissRequest = { dialog = Dialog.NONE },
-            title = { Text(stringResource(R.string.sign_out_title)) },
-            text = { Text(stringResource(R.string.sign_out_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    dialog = Dialog.NONE
-                    // Outlives this screen, which disappears as soon as the session is gone.
-                    container.applicationScope.launch { container.account.signOut(container.application) }
-                }) { Text(stringResource(R.string.sign_out)) }
+        Dialog.SIGN_OUT -> SignOutDialog(
+            check = { container.activities.sendBeforeSignOut() },
+            onSignOut = {
+                dialog = Dialog.NONE
+                // Outlives this screen, which disappears as soon as the session is gone.
+                container.applicationScope.launch { container.account.signOut(container.application) }
             },
-            dismissButton = { TextButton(onClick = { dialog = Dialog.NONE }) { Text(stringResource(R.string.action_cancel)) } },
+            onDismiss = { dialog = Dialog.NONE },
         )
         Dialog.DELETE -> DeleteAccountDialog(
             onDelete = {
@@ -227,6 +225,37 @@ fun SettingsScreen(onBack: () -> Unit) {
 private enum class Dialog { NONE, LANGUAGE, THEME, ZONE, WEIGHT, BATTERY, SIGN_OUT, DELETE }
 
 /** Saved on the phone at once; Firestore sends it to the server when it can. */
+/** Sign-out after checking that every activity reached the server (SPEC §11); warns if not. */
+@Composable
+private fun SignOutDialog(check: suspend () -> Int, onSignOut: () -> Unit, onDismiss: () -> Unit) {
+    var unsent by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) { unsent = check() }
+    val warn = (unsent ?: 0) > 0
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.sign_out_title)) },
+        text = {
+            when (val n = unsent) {
+                null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Text(stringResource(R.string.sign_out_checking))
+                }
+                0 -> Text(stringResource(R.string.sign_out_text))
+                else -> Text(pluralStringResource(R.plurals.sign_out_unsent, n, n))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onSignOut, enabled = unsent != null) {
+                Text(
+                    stringResource(if (warn) R.string.sign_out_anyway else R.string.sign_out),
+                    color = if (warn) MaterialTheme.colorScheme.error else Color.Unspecified,
+                )
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
 @Composable
 private fun WeightDialog(initial: Double?, onSave: (Double?) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial?.let { formatKg(it) }.orEmpty()) }

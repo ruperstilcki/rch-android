@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import app.rch.R
 import app.rch.domain.MainMetric
 import app.rch.domain.Sport
+import app.rch.domain.RecordingStats
 import app.rch.domain.Split
 import app.rch.domain.rules
 import app.rch.tracking.RecordingState
@@ -127,7 +128,7 @@ fun SummaryScreen(
                 )
             }
 
-            StatsCard(state, locale)
+            StatsCard(sport, stats, state.calories, locale)
 
             if (stats.splits.isNotEmpty()) SplitsCard(sport, stats.splits, accent, locale)
         }
@@ -177,10 +178,9 @@ private fun ShortCard(onDiscard: () -> Unit) {
 
 private data class Item(val value: String, @param:StringRes val label: Int, val unit: String? = null)
 
+/** The activity's numbers, three to a row; also on the detail screen. */
 @Composable
-private fun StatsCard(state: RecordingState.Finished, locale: Locale) {
-    val sport = state.sport
-    val stats = state.stats
+fun StatsCard(sport: Sport, stats: RecordingStats, calories: Double?, locale: Locale) {
     val km = stringResource(R.string.unit_km)
     val m = stringResource(R.string.unit_m_symbol)
     val kmh = stringResource(R.string.unit_kmh)
@@ -201,7 +201,7 @@ private fun StatsCard(state: RecordingState.Finished, locale: Locale) {
         if (sport.rules.showCadence) {
             stats.avgCadence?.let { add(Item(Format.count(it.toInt(), locale), R.string.metric_avg_cadence, stringResource(R.string.unit_spm))) }
         }
-        state.calories?.let { add(Item(Format.count(it.toInt(), locale), R.string.metric_calories, stringResource(R.string.unit_kcal))) }
+        calories?.let { add(Item(Format.count(it.toInt(), locale), R.string.metric_calories, stringResource(R.string.unit_kcal))) }
     }
     RchCard {
         Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -215,8 +215,9 @@ private fun StatsCard(state: RecordingState.Finished, locale: Locale) {
     }
 }
 
+/** Time per kilometer (or 5 km on the bike), with a bar for each; also on the detail screen. */
 @Composable
-private fun SplitsCard(sport: Sport, splits: List<Split>, accent: Color, locale: Locale) {
+fun SplitsCard(sport: Sport, splits: List<Split>, accent: Color, locale: Locale) {
     val speedMetric = sport.rules.metric == MainMetric.SPEED
     val fastest = splits.maxOf { speedOf(it) }.takeIf { it > 0 } ?: 1.0
     RchCard {

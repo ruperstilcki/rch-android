@@ -6,6 +6,7 @@ import android.location.Location
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationCompat
+import app.rch.data.attempt
 import app.rch.data.local.ActivityDao
 import app.rch.data.local.ActivityEntity
 import app.rch.data.local.ActivityStatus
@@ -72,6 +73,8 @@ class Recorder(
     private val databases: LocalDatabases,
     private val userId: () -> String?,
     private val weightKg: () -> Double?,
+    /** Saved on the summary: the repository adds the route and sends it to the server. */
+    private val onSaved: suspend (ActivityEntity) -> Unit,
 ) {
     private val _state = MutableStateFlow<RecordingState>(RecordingState.Idle)
     val state: StateFlow<RecordingState> = _state.asStateFlow()
@@ -178,7 +181,10 @@ class Recorder(
         finished = null
         val now = System.currentTimeMillis()
         val row = f.row.copy(status = ActivityStatus.SAVED, title = title.trim(), note = note.trim(), pauses = emptyList(), updatedAt = now, dirty = true)
-        scope.launch(db) { f.dao.upsert(row) }
+        scope.launch(db) {
+            f.dao.upsert(row)
+            attempt { onSaved(row) }
+        }
         _state.value = RecordingState.Idle
     }
 
@@ -401,4 +407,21 @@ fun ActivityEntity.withStats(stats: RecordingStats, now: Long) = copy(
     avgCadence = stats.avgCadence,
     splits = stats.splits,
     updatedAt = now,
+)
+
+/** The stored totals back as stats, for the cards of the detail screen. */
+fun ActivityEntity.toStats() = RecordingStats(
+    distanceM = distanceM,
+    elapsedMs = elapsedMs,
+    activeMs = activeMs,
+    movingMs = movingMs,
+    avgSpeed = avgSpeed,
+    maxSpeed = maxSpeed,
+    ascentM = ascentM,
+    descentM = descentM,
+    minAltM = minAltM,
+    maxAltM = maxAltM,
+    steps = steps,
+    avgCadence = avgCadence,
+    splits = splits,
 )

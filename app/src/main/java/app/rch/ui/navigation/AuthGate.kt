@@ -31,6 +31,7 @@ import app.rch.data.Backend
 import app.rch.data.attempt
 import app.rch.ui.auth.SignInScreen
 import app.rch.ui.common.appContainer
+import kotlinx.coroutines.launch
 
 /**
  * What the user sees before the app proper (SPEC §4.4): "server not set up", the sign-in screen,
@@ -51,7 +52,11 @@ fun AuthGate() {
         Account.SignedOut -> SignInScreen()
         is Account.SignedIn -> {
             // Creates the profile on the first sign-in; offline it waits for the next start.
-            LaunchedEffect(a.userId) { attempt { container.profile.ensureExists(a.userId, a.name) } }
+            // Then the activities: send what waits, download what changed elsewhere (SPEC §11).
+            LaunchedEffect(a.userId) {
+                attempt { container.profile.ensureExists(a.userId, a.name) }
+                container.applicationScope.launch { container.activities.sync() }
+            }
             AppNavHost()
         }
     }

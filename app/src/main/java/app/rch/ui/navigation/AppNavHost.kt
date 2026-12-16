@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.toRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -53,6 +54,7 @@ import app.rch.data.local.ActivityEntity
 import app.rch.tracking.RecordingState
 import app.rch.ui.common.appContainer
 import app.rch.ui.history.ActivitiesScreen
+import app.rch.ui.history.ActivityDetailScreen
 import app.rch.ui.home.HomeScreen
 import app.rch.ui.medals.MedalsScreen
 import app.rch.ui.record.RecordScreen
@@ -104,11 +106,14 @@ fun AppNavHost() {
     ) { padding ->
         NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             composable<HomeRoute> { HomeScreen(onSettings = { nav.navigate(SettingsRoute) }) }
-            composable<ActivitiesRoute> { ActivitiesScreen() }
+            composable<ActivitiesRoute> { ActivitiesScreen(onOpen = { nav.navigate(ActivityDetailRoute(it)) }) }
             composable<StatsRoute> { StatsScreen() }
             composable<MedalsRoute> { MedalsScreen() }
             composable<RecordRoute> { RecordScreen(onClose = { nav.popBackStack() }) }
             composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+            composable<ActivityDetailRoute> { entry ->
+                ActivityDetailScreen(entry.toRoute<ActivityDetailRoute>().id, onBack = { nav.popBackStack() })
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package app.rch.data.local
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -15,6 +16,9 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Upsert
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import app.rch.domain.PauseInterval
 import app.rch.domain.Sample
 import app.rch.domain.Split
@@ -30,8 +34,10 @@ object ActivityStatus {
 }
 
 /**
- * One activity (SPEC §11). The same fields go to Firestore in Phase 3; [dirty] marks a change that
- * is not sent yet.
+ * One activity (SPEC §11), the same fields as in Firestore ([app.rch.data.ActivityDocs]).
+ * [updatedAt] is the phone's time of the last change, which decides between two changes; [dirty]
+ * and [trackDirty] mark what is not on the server yet. [place] is null until looked up and empty
+ * when nothing was found.
  */
 @Entity(tableName = "activities")
 data class ActivityEntity(
@@ -66,6 +72,9 @@ data class ActivityEntity(
     val updatedAt: Long,
     val deletedAt: Long? = null,
     val dirty: Boolean = true,
+    /** The route thinned for small maps, as an encoded polyline ([app.rch.domain.Polyline]). */
+    @ColumnInfo(defaultValue = "") val route: String = "",
+    @ColumnInfo(defaultValue = "0") val trackDirty: Boolean = false,
 ) {
     companion object {
         const val SOURCE_RECORDED = "recorded"
@@ -100,6 +109,10 @@ data class TrackPointEntity(
     }
 }
 
+/** Small values of the sync, such as the server time of the last download. */
+@Entity(tableName = "sync_state")
+data class SyncValue(@PrimaryKey val key: String, val value: Long)
+
 @Dao
 interface ActivityDao {
     @Upsert
@@ -123,6 +136,40 @@ interface ActivityDao {
 
     @Query("SELECT * FROM activities WHERE status = '${ActivityStatus.SAVED}' AND deletedAt IS NULL ORDER BY startTime DESC")
     fun saved(): Flow<List<ActivityEntity>>
+
+    @Query("SELECT * FROM activities WHERE id = :id")
+    fun observe(id: String): Flow<ActivityEntity?>
+
+    @Query("SELECT * FROM activities WHERE status = '${ActivityStatus.SAVED}' AND (dirty = 1 OR trackDirty = 1)")
+    suspend fun unsent(): List<ActivityEntity>
+
+    @Query("SELECT COUNT(*) FROM activities WHERE status = '${ActivityStatus.SAVED}' AND (dirty = 1 OR trackDirty = 1)")
+    suspend fun unsentCount(): Int
+
+    /** Sent, unless it changed again in the meantime. */
+    @Query("UPDATE activities SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markSent(id: String, updatedAt: Long)
+
+    @Query("UPDATE activities SET trackDirty = 0 WHERE id = :id")
+    suspend fun markTrackSent(id: String)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM track_points WHERE activityId = :id)")
+    suspend fun hasPoints(id: String): Boolean
+
+    @Query("DELETE FROM track_points WHERE activityId = :id")
+    suspend fun deletePoints(id: String)
+
+    @Query(
+        "SELECT * FROM activities WHERE status = '${ActivityStatus.SAVED}' AND deletedAt IS NULL " +
+            "AND place IS NULL AND route != '' ORDER BY startTime DESC LIMIT :limit",
+    )
+    suspend fun withoutPlace(limit: Int): List<ActivityEntity>
+
+    @Query("SELECT value FROM sync_state WHERE `key` = :key")
+    suspend fun syncValue(key: String): Long?
+
+    @Upsert
+    suspend fun setSyncValue(value: SyncValue)
 }
 
 class Converters {
@@ -134,10 +181,25 @@ class Converters {
     @TypeConverter fun pausesFromJson(value: String): List<PauseInterval> = json.decodeFromString(value)
 }
 
-@Database(entities = [ActivityEntity::class, TrackPointEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [ActivityEntity::class, TrackPointEntity::class, SyncValue::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2, spec = RchDatabase.AddSync::class)],
+)
 @TypeConverters(Converters::class)
 abstract class RchDatabase : RoomDatabase() {
     abstract fun activities(): ActivityDao
+
+    /** Phase 3: activities saved before there was a sync still have to send their tracks. */
+    class AddSync : AutoMigrationSpec {
+        override fun onPostMigrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                "UPDATE activities SET trackDirty = 1 WHERE status = '${ActivityStatus.SAVED}' " +
+                    "AND id IN (SELECT DISTINCT activityId FROM track_points)",
+            )
+        }
+    }
 }
 
 /**

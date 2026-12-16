@@ -6,6 +6,7 @@ import app.rch.data.AuthRepository
 import app.rch.data.Backend
 import app.rch.data.ProfileRepository
 import app.rch.data.Settings
+import app.rch.data.ActivityRepository
 import app.rch.data.local.LocalDatabases
 import app.rch.tracking.Recorder
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +32,8 @@ class AppContainer(val application: Application) {
     /** Room databases, one per signed-in user. */
     val databases = LocalDatabases(application)
 
+    val activities by lazy { ActivityRepository(application, auth, databases, applicationScope) }
+
     val recorder by lazy {
         Recorder(
             app = application,
@@ -38,6 +41,7 @@ class AppContainer(val application: Application) {
             databases = databases,
             userId = { auth.userId },
             weightKg = { profile.profile.value?.weightKg },
+            onSaved = { activities.saveRecorded(it) },
         )
     }
 }

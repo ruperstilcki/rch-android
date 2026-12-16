@@ -151,8 +151,8 @@ class ProfileRepository(private val auth: AuthRepository, scope: CoroutineScope)
     private companion object {
         const val USERS = "users"
 
-        /** Collections under users/{uid}, deleted with the account. Phase 3 adds activities and tracks. */
-        val USER_COLLECTIONS = emptyList<String>()
+        /** Collections under users/{uid}, deleted with the account. */
+        val USER_COLLECTIONS = listOf(ActivityDocs.ACTIVITIES, ActivityDocs.TRACKS)
         const val PAGE = 400L
     }
 }

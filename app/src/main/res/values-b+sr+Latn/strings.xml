@@ -18,7 +18,6 @@
     <!-- Placeholders until the phase that fills the screen (ROADMAP.md) -->
     <string name="coming_soon">Uskoro</string>
     <string name="coming_phase">Faza %1$d</string>
-    <string name="coming_phases">Faze %1$d–%2$d</string>
 
     <!-- Home -->
     <string name="home_week_title">Ova nedelja</string>
@@ -26,7 +25,6 @@
     <string name="home_placeholder">Ovde će biti nedeljni pregled, poslednja aktivnost, izazov meseca i sledeća medalja.</string>
 
     <!-- Activities, statistics, medals -->
-    <string name="activities_placeholder">Ovde će biti tvoje aktivnosti, pretraga i uvoz iz Strave.</string>
     <string name="stats_placeholder">Ovde će biti zbirovi po nedeljama, mesecima i godinama, grafikoni i aktivni dani.</string>
     <string name="medals_placeholder">Ovde će biti lični rekordi, nizovi, ukupna kilometraža i mesečni izazovi.</string>
 
@@ -184,7 +182,51 @@
     <string name="sign_out">Odjavi se</string>
     <string name="sign_out_title">Odjaviti se?</string>
     <string name="sign_out_text">Aktivnosti ostaju sačuvane na nalogu. Prijavi se ponovo da ih vidiš.</string>
+    <string name="sign_out_checking">Proverava se da li su sve aktivnosti na serveru…</string>
+    <string name="sign_out_anyway">Ipak se odjavi</string>
+    <plurals name="sign_out_unsent">
+        <item quantity="one">%d aktivnost još nije na serveru, verovatno zbog interneta. Ako se sada odjaviš, biće izgubljena.</item>
+        <item quantity="few">%d aktivnosti još nisu na serveru, verovatno zbog interneta. Ako se sada odjaviš, biće izgubljene.</item>
+        <item quantity="other">%d aktivnosti još nije na serveru, verovatno zbog interneta. Ako se sada odjaviš, biće izgubljeno.</item>
+    </plurals>
     <string name="delete_account">Obriši nalog</string>
     <string name="delete_account_title">Obrisati nalog?</string>
     <string name="delete_account_text">Nalog i sve aktivnosti, rekordi i medalje biće obrisani sa servera. Ovo ne može da se vrati. Google će prvo tražiti da potvrdiš nalog.</string>
+
+    <!-- Aktivnosti (Faza 3) -->
+    <string name="activities_empty_title">Još nema aktivnosti</string>
+    <string name="activities_empty_text">Trčanja, vožnje i šetnje koje snimiš pojaviće se ovde.</string>
+    <string name="activities_no_match">Nijedna aktivnost ne odgovara pretrazi i filterima.</string>
+    <string name="activities_search">Pretraži po nazivu, belešci ili mestu</string>
+    <string name="activities_search_clear">Obriši pretragu</string>
+    <plurals name="activities_count">
+        <item quantity="one">%d aktivnost</item>
+        <item quantity="few">%d aktivnosti</item>
+        <item quantity="other">%d aktivnosti</item>
+    </plurals>
+    <string name="period_all">Bilo kada</string>
+    <string name="period_week">Ove nedelje</string>
+    <string name="period_month">Ovog meseca</string>
+    <string name="period_year">Ove godine</string>
+    <string name="period_last_year">Prošle godine</string>
+    <string name="distance_any">Bilo koja dužina</string>
+    <string name="distance_under_5">Do 5 km</string>
+    <string name="distance_5_10">5–10 km</string>
+    <string name="distance_10_20">10–20 km</string>
+    <string name="distance_over_20">Preko 20 km</string>
+    <string name="detail_edit">Izmeni</string>
+    <string name="detail_edit_title">Izmena aktivnosti</string>
+    <string name="detail_sport">Sport</string>
+    <string name="detail_delete_title">Obrisati ovu aktivnost?</string>
+    <string name="detail_delete_text">Biće uklonjena sa ovog telefona i sa tvog naloga. Ovo ne može da se poništi.</string>
+    <string name="detail_track_offline">Za grafikone treba ceo trag, koji se preuzima kad si na internetu.</string>
+    <string name="detail_track_retry">Pokušaj ponovo</string>
+    <string name="detail_not_found">Ova aktivnost više ne postoji.</string>
+    <string name="chart_elevation">Visina</string>
+    <string name="chart_range">%1$s–%2$s</string>
+    <string name="chart_avg">prosek %1$s</string>
+    <string name="chart_at_km">na %1$s km</string>
+    <string name="chart_elevation_description">Grafikon visine, od %1$s do %2$s metara</string>
+    <string name="chart_pace_description">Grafikon tempa duž rute</string>
+    <string name="chart_speed_description">Grafikon brzine duž rute</string>
 </resources>

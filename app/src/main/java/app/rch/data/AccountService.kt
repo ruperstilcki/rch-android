@@ -12,10 +12,16 @@ class AccountService(
     private val databases: LocalDatabases,
 ) {
 
+    /**
+     * Signs out and removes this account's data from the phone (SPEC §4.4). The caller first checks
+     * with [ActivityRepository.sendBeforeSignOut] that everything reached the server.
+     */
     suspend fun signOut(context: Context) {
         withTimeoutOrNull(FLUSH_MS) { profile.flushPendingWrites() }
+        val uid = auth.userId
         auth.signOut(context)
         profile.clearLocalData()
+        uid?.let(databases::delete)
     }
 
     /**

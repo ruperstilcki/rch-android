@@ -2,14 +2,14 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 2 je napisana, prolazi testove i proverena je u sobi na telefonu. Ostaje test napolju (tabela u Fazi 2).
+> **Trenutno:** Faza 3 je gotova i proverena na telefonu (reinstalacija vraća aktivnosti i tragove). Iz Faze 2 ostaje test napolju (tabela u Fazi 2). Sledeća je Faza 4.
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | ✅ 12. 12. 2026 |
 | 1 | Nalog i prijava | ✅ 16. 12. 2026 |
 | 2 | Snimanje aktivnosti | ⏳ |
-| 3 | Aktivnosti, detalji, pretraga i sinhronizacija | ⏳ |
+| 3 | Aktivnosti, detalji, pretraga i sinhronizacija | ✅ 16. 12. 2026 |
 | 4 | Uvoz (Strava arhiva, GPX/TCX/FIT) | ⏳ |
 | 5 | Statistika | ⏳ |
 | 6 | Rekordi i medalje | ⏳ |
@@ -77,13 +77,16 @@
 
 ## Faza 3: Aktivnosti, detalji, pretraga i sinhronizacija
 
-- [ ] Firestore: `users/{uid}/activities` i `tracks`, pravila i testovi, brisanje uz nalog
-- [ ] Sinhronizacija: upis u Room i Firestore, povlačenje novih pri pokretanju, meko brisanje, trag na zahtev
-- [ ] Upozorenje pri odjavi ako nešto nije poslato na server
-- [ ] Lista po mesecima sa zbirovima i mini mapama
-- [ ] Detalji: mapa, brojke, splitovi, grafikoni visine i tempa ili brzine, izmena i brisanje
-- [ ] Naziv mesta početka (Geocoder u pozadini)
-- [ ] Pretraga i filteri: tekst, sport, period, distanca
+- [x] Firestore: `users/{uid}/activities` i `tracks`, pravila i testovi, brisanje uz nalog
+- [x] Sinhronizacija: upis u Room i Firestore, povlačenje novih pri pokretanju, meko brisanje, trag na zahtev
+- [x] Upozorenje pri odjavi ako nešto nije poslato na server
+- [x] Lista po mesecima sa zbirovima i mini mapama
+- [x] Detalji: mapa, brojke, splitovi, grafikoni visine i tempa ili brzine, izmena i brisanje
+- [x] Naziv mesta početka (Geocoder u pozadini)
+- [x] Pretraga i filteri: tekst, sport, period, distanca
+- [x] Objaviti nova pravila na `run-cycle-hike`
+- [x] Provera na telefonu: migracija baze, slanje, reinstalacija i povratak aktivnosti
+- Za kasnije: preuzimanje tragova u pozadini preko Wi-Fi-ja (sada se trag skida kad se otvore detalji). Rekordi u detaljima dolaze u Fazi 6, deljenje u Fazi 7.
 
 **Gotovo kad:** posle reinstalacije i nove prijave sve aktivnosti se vrate sa servera.
 
