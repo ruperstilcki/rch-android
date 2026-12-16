@@ -2,12 +2,12 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** kod za Fazu 1 je gotov, na Firebase-u. Čeka se Firebase projekat ([SETUP.md](SETUP.md)), pa test prijave na telefonu.
+> **Trenutno:** Faza 1 je gotova. Sledeća je Faza 2: snimanje aktivnosti.
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | ✅ 12. 12. 2026 |
-| 1 | Nalog i prijava | 🔄 kod gotov; čeka Firebase podešavanje |
+| 1 | Nalog i prijava | ✅ 16. 12. 2026 |
 | 2 | Snimanje aktivnosti | ⏳ |
 | 3 | Aktivnosti, detalji, pretraga i sinhronizacija | ⏳ |
 | 4 | Uvoz (Strava arhiva, GPX/TCX/FIT) | ⏳ |
@@ -40,10 +40,13 @@
 - [x] Testovi pravila na Firestore emulatoru prolaze (`npm test` u `firebase/`, 16 testova)
 - [x] Google prijava (Credential Manager + Firebase Auth), odjava, ekran „Server nije podešen“
 - [x] Podešavanja: jezik, težina (opciono), privatna zona za deljenje, odjava, brisanje naloga
-- [ ] **Ti:** Firebase projekat, Firestore baza (Frankfurt), Google prijava, Android aplikacija sa debug SHA-1 ([SETUP.md](SETUP.md) §1–3)
-- [ ] **Ti:** u `local.properties` upisati `firebase.projectId`, `firebase.appId`, `firebase.apiKey`, `google.webClientId` (SETUP.md §4)
-- [ ] Objaviti Firestore pravila (`npm run deploy` u `firebase/`, SETUP.md §5)
-- [ ] Test na telefonu: prijava, težina, privatna zona, odjava, brisanje naloga
+- [x] Firebase projekat „Run Cycle Hike“ (`run-cycle-hike`, Spark), Firestore (europe-west3), Google prijava, Android aplikacija `app.rch` sa debug SHA-1 (16. 12. 2026)
+- [x] `local.properties` na ovom računaru ima sve četiri Firebase vrednosti
+- [x] Firestore pravila objavljena (`npm run deploy -- --project run-cycle-hike` u `firebase/`)
+- [x] Test na telefonu (Xiaomi, Android 16), 16. 12. 2026:
+  - debug: prijava, težina (5 odbijeno, 72,5 sačuvano), privatna zona, odjava (lokalna kopija obrisana), ponovna prijava vraća podešavanja sa servera, brisanje naloga (posle potvrde Google naloga nestaju profil i korisnik);
+  - release (R8), privremeno potpisan debug ključem: prijava i upis u bazu rade.
+  Prava release provera sa upload ključem je u Fazi 8.
 
 **Gotovo kad:** prijava, odjava i brisanje naloga rade na telefonu (debug i release).
 
@@ -127,6 +130,8 @@
 - [ ] Pravne stranice: privatnost, uslovi, brisanje naloga (GitHub Pages)
 - [ ] Data safety, deklaracija za lokaciju u foreground servisu (video), deklaracija za fitnes
 - [ ] Firebase: SHA-1 upload ključa i Play potpisa za `app.rch`, App Check (Play Integrity)
+- [ ] Firebase: e-adresa za podršku (vidi se na Google ekranu za prijavu) prebaciti sa ličnog Gmail-a na ruperstilcki90@gmail.com: dodati taj nalog kao vlasnika projekta, pa ga izabrati u Project settings → Support email
+- [ ] Google Cloud: „Android key (auto created by Firebase)“ ograničiti na Android aplikaciju `app.rch` sa SHA-1 svih ključeva
 - [ ] CI: svaki push na `main` šalje build na zatvoreno testiranje (kao ostali projekti)
 - [ ] Zatvoreno testiranje (ako Play nalog to traži: 12 testera tokom 14 dana), pa produkcija
 
