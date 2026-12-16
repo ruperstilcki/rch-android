@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Info
@@ -70,6 +71,7 @@ import app.rch.data.messageRes
 import app.rch.ui.common.Avatar
 import app.rch.ui.common.appContainer
 import app.rch.ui.common.formatKg
+import app.rch.ui.record.BatteryGuideDialog
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -122,6 +124,11 @@ fun SettingsScreen(onBack: () -> Unit) {
                     ?: stringResource(R.string.settings_privacy_zone_text),
                 onClick = { dialog = Dialog.ZONE }.takeIf { profile != null },
             )
+            SettingRow(
+                Icons.Outlined.BatteryAlert,
+                stringResource(R.string.settings_battery),
+                stringResource(R.string.settings_battery_text),
+            ) { dialog = Dialog.BATTERY }
 
             Section(R.string.settings_section_app)
             SettingRow(Icons.Outlined.Language, stringResource(R.string.settings_language), languageLabel(AppLocale.current(context))) {
@@ -146,6 +153,7 @@ fun SettingsScreen(onBack: () -> Unit) {
 
     when (dialog) {
         Dialog.NONE -> Unit
+        Dialog.BATTERY -> BatteryGuideDialog(onDismiss = { dialog = Dialog.NONE })
         Dialog.LANGUAGE -> ChoiceDialog(
             title = stringResource(R.string.settings_language),
             options = AppLocale.choices,
@@ -216,7 +224,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 }
 
-private enum class Dialog { NONE, LANGUAGE, THEME, ZONE, WEIGHT, SIGN_OUT, DELETE }
+private enum class Dialog { NONE, LANGUAGE, THEME, ZONE, WEIGHT, BATTERY, SIGN_OUT, DELETE }
 
 /** Saved on the phone at once; Firestore sends it to the server when it can. */
 @Composable

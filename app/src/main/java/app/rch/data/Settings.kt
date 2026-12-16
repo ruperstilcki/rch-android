@@ -35,11 +35,17 @@ class Settings(context: Context) {
         _theme.value = mode
     }
 
+    /** The guide to battery settings is shown once, after the first saved activity (SPEC §5.1). */
+    var batteryGuideShown: Boolean
+        get() = prefs.getBoolean(KEY_BATTERY_GUIDE, false)
+        set(value) = prefs.edit { putBoolean(KEY_BATTERY_GUIDE, value) }
+
     companion object {
         private const val FILE = "settings"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_LANGUAGE_CHOSEN = "languageChosen"
         private const val KEY_THEME = "theme"
+        private const val KEY_BATTERY_GUIDE = "batteryGuideShown"
 
         /** Reads only the language, before the app is set up (from attachBaseContext). */
         fun language(context: Context): String =

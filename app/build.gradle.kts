@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 // Version name: `appVersion` in gradle.properties, changed by hand when a release gets a new label.
@@ -134,16 +135,21 @@ abstract class CyrillicStrings : DefaultTask() {
 
     private fun toCyrillic(text: String): String {
         // Placeholders, escapes, entities and inline tags stay as they are; only words change.
-        val token = Regex("""%(\d+\$)?[-#+ 0,(]*\d*(\.\d+)?[a-zA-Z%]|\\.|&#?[a-zA-Z0-9]+;|<[^>]+>|\p{L}+""")
+        val token = Regex("""km/h|%(\d+\$)?[-#+ 0,(]*\d*(\.\d+)?[a-zA-Z%]|\\.|&#?[a-zA-Z0-9]+;|<[^>]+>|\p{L}+""")
         return token.replace(text) { m ->
             val t = m.value
-            if (!t[0].isLetter()) t else word(t)
+            when {
+                t == "km/h" -> "км/ч"
+                !t[0].isLetter() -> t
+                else -> word(t)
+            }
         }
     }
 
     private fun word(w: String): String {
         // Names and acronyms stay Latin: RCH, GPS, GPX, Strava, Google…
         if (w in KEEP || (w.length in 2..4 && w.all { it in 'A'..'Z' })) return w
+        UNITS[w]?.let { return it }
         val lower = w.lowercase()
         EXCEPTIONS.entries.firstOrNull { lower.startsWith(it.key) }?.let { (stem, cyr) ->
             if (w == lower) return cyr + letters(w.substring(stem.length))
@@ -170,6 +176,8 @@ abstract class CyrillicStrings : DefaultTask() {
             "OpenFreeMap", "MapLibre", "Instagram", "WhatsApp", "Viber", "Xiaomi", "Samsung", "Huawei",
             "Health", "Connect", "English", "Firebase", "Firestore",
         )
+        // Unit symbols whose Cyrillic form is not letter by letter.
+        val UNITS = mapOf("kcal" to "ккал")
         // Words where "nj", "lj" or "dž" are two letters, not one.
         val EXCEPTIONS = mapOf("injekc" to "инјекц", "konjunk" to "конјунк", "nadživ" to "наджив", "podžup" to "поджуп")
         val DIGRAPHS = mapOf(
@@ -219,6 +227,18 @@ dependencies {
     implementation(libs.credentials.play)
     implementation(libs.googleid)
 
+    // Recording (SPEC §5.1): local database, GPS, sea-level altitude, map
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    implementation(libs.play.services.location)
+    implementation(libs.core.location.altitude)
+    implementation(libs.maplibre)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// Room keeps each database version's schema in app/schemas (in git), for migrations later.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }

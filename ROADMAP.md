@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 1 je gotova. Sledeća je Faza 2: snimanje aktivnosti.
+> **Trenutno:** Faza 2 je napisana, prolazi testove i proverena je u sobi na telefonu. Ostaje test napolju (tabela u Fazi 2).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -52,13 +52,14 @@
 
 ## Faza 2: Snimanje aktivnosti
 
-- [ ] Dozvole (lokacija, obaveštenja, fizička aktivnost) sa objašnjenjem pre sistemskog prozora
-- [ ] `TrackingService` (foreground, tip `location`), obaveštenje sa vremenom i distancom
-- [ ] Filtriranje tačaka, auto-pauza po sportu, vreme u pokretu, koraci i kadenca, barometar
-- [ ] Upis u Room na svakih 10 s i oporavak posle gašenja aplikacije
-- [ ] Ekrani: izbor sporta i GPS status, snimanje (velike brojke, mapa, pauza, dugo držanje za kraj), sažetak i čuvanje
-- [ ] Uputstvo za štednju baterije (Xiaomi, Samsung, Huawei)
-- [ ] JVM testovi: distanca, splitovi, uspon sa pragom, auto-pauza (snimljeni tragovi kao test podaci)
+- [x] Dozvole (lokacija, obaveštenja, fizička aktivnost) sa objašnjenjem pre sistemskog prozora
+- [x] `TrackingService` (foreground, tip `location`), obaveštenje sa vremenom, distancom i dugmetom za pauzu
+- [x] Filtriranje tačaka, auto-pauza po sportu, vreme u pokretu, koraci i kadenca, barometar
+- [x] Upis u Room na svakih 10 s (baza po korisniku, `rch-<uid>.db`) i oporavak posle gašenja aplikacije
+- [x] Ekrani: izbor sporta i GPS status, snimanje (velike brojke, mapa, pauza, dugo držanje za kraj, zaključavanje dodira), sažetak i čuvanje
+- [x] Uputstvo za štednju baterije (Xiaomi, Samsung, Huawei), jednom posle prve aktivnosti i u podešavanjima
+- [x] JVM testovi: distanca, krivine, splitovi, uspon sa pragom, auto-pauza, skokovi, ponovno računanje, tačke bez brzine (36 testova; tragovi su simulirani sa GPS šumom, snimljeni se dodaju posle ručnog testa)
+- [ ] Ručni test na telefonu
 
 **Ručni test:**
 

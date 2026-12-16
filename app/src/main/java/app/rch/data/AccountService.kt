@@ -1,11 +1,16 @@
 package app.rch.data
 
 import android.content.Context
+import app.rch.data.local.LocalDatabases
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Sign-out and account deletion, which touch both the session and the user's data. */
-class AccountService(private val auth: AuthRepository, private val profile: ProfileRepository) {
+class AccountService(
+    private val auth: AuthRepository,
+    private val profile: ProfileRepository,
+    private val databases: LocalDatabases,
+) {
 
     suspend fun signOut(context: Context) {
         withTimeoutOrNull(FLUSH_MS) { profile.flushPendingWrites() }
@@ -23,6 +28,7 @@ class AccountService(private val auth: AuthRepository, private val profile: Prof
         withTimeout(DELETE_MS) { profile.deleteUserData(uid) }
         auth.deleteUser(activityContext)
         profile.clearLocalData()
+        databases.delete(uid)
         return true
     }
 

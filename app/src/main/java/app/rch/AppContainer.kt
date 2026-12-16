@@ -6,6 +6,8 @@ import app.rch.data.AuthRepository
 import app.rch.data.Backend
 import app.rch.data.ProfileRepository
 import app.rch.data.Settings
+import app.rch.data.local.LocalDatabases
+import app.rch.tracking.Recorder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,5 +26,18 @@ class AppContainer(val application: Application) {
 
     val auth by lazy { AuthRepository(BuildConfig.GOOGLE_WEB_CLIENT_ID) }
     val profile by lazy { ProfileRepository(auth, applicationScope) }
-    val account by lazy { AccountService(auth, profile) }
+    val account by lazy { AccountService(auth, profile, databases) }
+
+    /** Room databases, one per signed-in user. */
+    val databases = LocalDatabases(application)
+
+    val recorder by lazy {
+        Recorder(
+            app = application,
+            scope = applicationScope,
+            databases = databases,
+            userId = { auth.userId },
+            weightKg = { profile.profile.value?.weightKg },
+        )
+    }
 }

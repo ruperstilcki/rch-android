@@ -38,7 +38,99 @@
 
     <!-- Recording -->
     <string name="record_choose_sport">Choose a sport</string>
-    <string name="record_placeholder">Recording arrives in Phase 2.</string>
+    <string name="gps_searching">Searching for GPS…</string>
+    <string name="gps_weak">Weak GPS</string>
+    <string name="gps_good">GPS ready</string>
+    <string name="location_off_title">Location is off</string>
+    <string name="location_off_text">Turn it on so the route can be recorded.</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="permission_title">Before you start</string>
+    <string name="permission_intro">To record, RCH will ask for:</string>
+    <string name="permission_location">Precise location, only while recording, for the route, distance and pace.</string>
+    <string name="permission_notifications">Notifications, to show the time and distance while the screen is off.</string>
+    <string name="permission_activity">Physical activity, to count steps and cadence.</string>
+    <string name="permission_denied_title">Location is needed</string>
+    <string name="permission_denied_text">Without precise location the route can\'t be recorded. In the app settings open Permissions → Location, choose Allow only while using the app and turn on Use precise location.</string>
+    <string name="record_paused">Paused</string>
+    <string name="record_auto_paused">Auto-paused</string>
+    <string name="record_pause">Pause</string>
+    <string name="record_resume">Resume</string>
+    <string name="record_finish">Hold to finish</string>
+    <string name="record_lock">Lock the screen</string>
+    <string name="record_unlock">Hold to unlock</string>
+
+    <!-- Numbers of an activity -->
+    <string name="metric_km">Kilometers</string>
+    <string name="metric_distance">Distance</string>
+    <string name="metric_time">Time</string>
+    <string name="metric_moving_time">Moving time</string>
+    <string name="metric_elapsed">Total time</string>
+    <string name="metric_pace">Pace</string>
+    <string name="metric_avg_pace">Avg pace</string>
+    <string name="metric_speed">Speed</string>
+    <string name="metric_avg_speed">Avg speed</string>
+    <string name="metric_max_speed">Max speed</string>
+    <string name="metric_ascent">Ascent</string>
+    <string name="metric_descent">Descent</string>
+    <string name="metric_altitude">Altitude</string>
+    <string name="metric_highest">Highest point</string>
+    <string name="metric_cadence">Cadence</string>
+    <string name="metric_avg_cadence">Avg cadence</string>
+    <string name="metric_steps">Steps</string>
+    <string name="metric_calories">Calories</string>
+
+    <!-- Summary after recording -->
+    <string name="summary_title_hint">Title</string>
+    <string name="summary_note_hint">Note</string>
+    <string name="summary_splits">Splits</string>
+    <string name="summary_discard">Discard</string>
+    <string name="summary_short">This activity is very short. Discard it?</string>
+    <string name="discard_title">Discard this activity?</string>
+    <string name="discard_text">It will not be saved, and this can\'t be undone.</string>
+    <!-- Automatic titles by the start hour: morning, afternoon, evening, night -->
+    <string-array name="auto_title_run">
+        <item>Morning run</item>
+        <item>Afternoon run</item>
+        <item>Evening run</item>
+        <item>Night run</item>
+    </string-array>
+    <string-array name="auto_title_ride">
+        <item>Morning ride</item>
+        <item>Afternoon ride</item>
+        <item>Evening ride</item>
+        <item>Night ride</item>
+    </string-array>
+    <string-array name="auto_title_hike">
+        <item>Morning hike</item>
+        <item>Afternoon hike</item>
+        <item>Evening hike</item>
+        <item>Night hike</item>
+    </string-array>
+
+    <!-- Recording the phone stopped -->
+    <string name="recovery_title">Unfinished recording</string>
+    <string name="recovery_text">A recording (%1$s, started %2$s) was interrupted, probably because the phone stopped the app. Recorded until then: %3$s km.</string>
+    <string name="recovery_continue">Continue recording</string>
+    <string name="recovery_save">Finish and save</string>
+
+    <!-- Battery guide -->
+    <string name="battery_title">Recording with the screen off</string>
+    <string name="battery_intro">Some phones stop apps in the background to save battery, which cuts a recording short. To keep that from happening:</string>
+    <string name="battery_xiaomi">Open the app settings, tap Power (Battery saver on older phones) and choose No restrictions. If you see Autostart, turn it on too.</string>
+    <string name="battery_samsung">Open the app settings, tap Battery and choose Unrestricted.</string>
+    <string name="battery_huawei">Open Settings → Battery → App launch, find RCH, turn off Manage automatically and allow all three options.</string>
+    <string name="battery_other">Open the app settings, tap Battery and choose Unrestricted (or turn off battery optimization).</string>
+    <string name="battery_already">Battery optimization is already off for RCH.</string>
+    <string name="settings_battery">Recording with the screen off</string>
+    <string name="settings_battery_text">battery settings that keep a recording going</string>
+
+    <!-- Recording notification -->
+    <string name="notification_channel">Recording</string>
+    <string name="notification_title">%1$s · %2$s km</string>
+    <string name="notification_pace">Avg pace %1$s /km</string>
+    <string name="notification_speed">Avg speed %1$s km/h</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -62,6 +154,12 @@
     <string name="unit_km_int">%1$d km</string>
     <string name="unit_kg">%1$s kg</string>
     <string name="unit_kg_symbol">kg</string>
+    <string name="unit_km">km</string>
+    <string name="unit_m_symbol">m</string>
+    <string name="unit_per_km">/km</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_spm">spm</string>
+    <string name="unit_kcal">kcal</string>
 
     <!-- Server not set up (developer builds without local.properties) -->
     <string name="not_configured_title">Server not set up</string>

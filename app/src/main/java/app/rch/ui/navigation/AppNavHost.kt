@@ -27,7 +27,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,12 +49,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.rch.R
+import app.rch.data.local.ActivityEntity
+import app.rch.tracking.RecordingState
+import app.rch.ui.common.appContainer
 import app.rch.ui.history.ActivitiesScreen
 import app.rch.ui.home.HomeScreen
 import app.rch.ui.medals.MedalsScreen
 import app.rch.ui.record.RecordScreen
+import app.rch.ui.record.RecoveryDialog
 import app.rch.ui.settings.SettingsScreen
 import app.rch.ui.stats.StatsScreen
+import kotlinx.coroutines.launch
 import kotlin.reflect.KClass
 
 private data class Tab(val route: Any, val routeClass: KClass<*>, @param:StringRes val label: Int, val icon: ImageVector)
@@ -70,6 +80,19 @@ fun AppNavHost() {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val showTabs = destination != null && (leftTabs + rightTabs).any { destination.hasRoute(it.routeClass) }
+    val recorder = appContainer().recorder
+    val scope = rememberCoroutineScope()
+    var unfinished by remember { mutableStateOf<ActivityEntity?>(null) }
+
+    // Opened while recording (the app was closed from the recent apps, the service kept going):
+    // straight to the recording. Otherwise look for a recording the phone stopped (SPEC §5.1).
+    LaunchedEffect(Unit) {
+        if (recorder.state.value != RecordingState.Idle) {
+            nav.navigate(RecordRoute) { launchSingleTop = true }
+        } else {
+            unfinished = recorder.unfinished()
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -87,6 +110,30 @@ fun AppNavHost() {
             composable<RecordRoute> { RecordScreen(onClose = { nav.popBackStack() }) }
             composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
         }
+    }
+
+    unfinished?.let { row ->
+        RecoveryDialog(
+            activity = row,
+            onContinue = {
+                unfinished = null
+                scope.launch {
+                    recorder.continueUnfinished(row)
+                    nav.navigate(RecordRoute) { launchSingleTop = true }
+                }
+            },
+            onSave = {
+                unfinished = null
+                scope.launch {
+                    recorder.finishUnfinished(row)
+                    nav.navigate(RecordRoute) { launchSingleTop = true }
+                }
+            },
+            onDiscard = {
+                unfinished = null
+                scope.launch { recorder.discardUnfinished(row) }
+            },
+        )
     }
 }
 

@@ -37,7 +37,99 @@
 
     <!-- Recording -->
     <string name="record_choose_sport">Izaberi sport</string>
-    <string name="record_placeholder">Snimanje stiže u Fazi 2.</string>
+    <string name="gps_searching">Traži se GPS…</string>
+    <string name="gps_weak">Slab GPS</string>
+    <string name="gps_good">GPS spreman</string>
+    <string name="location_off_title">Lokacija je isključena</string>
+    <string name="location_off_text">Uključi je da bi se ruta snimala.</string>
+    <string name="action_turn_on">Uključi</string>
+    <string name="action_continue">Nastavi</string>
+    <string name="action_open_settings">Otvori podešavanja</string>
+    <string name="permission_title">Pre početka</string>
+    <string name="permission_intro">Za snimanje RCH će tražiti:</string>
+    <string name="permission_location">Preciznu lokaciju, samo dok snimaš, za rutu, distancu i tempo.</string>
+    <string name="permission_notifications">Obaveštenja, da vidiš vreme i distancu dok je ekran isključen.</string>
+    <string name="permission_activity">Fizičku aktivnost, za brojanje koraka i kadencu.</string>
+    <string name="permission_denied_title">Potrebna je lokacija</string>
+    <string name="permission_denied_text">Bez precizne lokacije ruta ne može da se snimi. U podešavanjima aplikacije otvori Dozvole → Lokacija, izaberi Dozvoli samo dok se aplikacija koristi i uključi Koristi preciznu lokaciju.</string>
+    <string name="record_paused">Pauzirano</string>
+    <string name="record_auto_paused">Automatska pauza</string>
+    <string name="record_pause">Pauza</string>
+    <string name="record_resume">Nastavi</string>
+    <string name="record_finish">Drži za kraj</string>
+    <string name="record_lock">Zaključaj ekran</string>
+    <string name="record_unlock">Drži za otključavanje</string>
+
+    <!-- Numbers of an activity -->
+    <string name="metric_km">Kilometri</string>
+    <string name="metric_distance">Distanca</string>
+    <string name="metric_time">Vreme</string>
+    <string name="metric_moving_time">Vreme kretanja</string>
+    <string name="metric_elapsed">Ukupno vreme</string>
+    <string name="metric_pace">Tempo</string>
+    <string name="metric_avg_pace">Prosečan tempo</string>
+    <string name="metric_speed">Brzina</string>
+    <string name="metric_avg_speed">Prosečna brzina</string>
+    <string name="metric_max_speed">Najveća brzina</string>
+    <string name="metric_ascent">Uspon</string>
+    <string name="metric_descent">Spust</string>
+    <string name="metric_altitude">Visina</string>
+    <string name="metric_highest">Najviša tačka</string>
+    <string name="metric_cadence">Kadenca</string>
+    <string name="metric_avg_cadence">Prosečna kadenca</string>
+    <string name="metric_steps">Koraci</string>
+    <string name="metric_calories">Kalorije</string>
+
+    <!-- Summary after recording -->
+    <string name="summary_title_hint">Naziv</string>
+    <string name="summary_note_hint">Beleška</string>
+    <string name="summary_splits">Deonice</string>
+    <string name="summary_discard">Odbaci</string>
+    <string name="summary_short">Ova aktivnost je veoma kratka. Da je odbaciš?</string>
+    <string name="discard_title">Odbaciti aktivnost?</string>
+    <string name="discard_text">Neće biti sačuvana i to ne može da se poništi.</string>
+    <!-- Automatic titles by the start hour: morning, afternoon, evening, night; adjectives agree with the noun -->
+    <string-array name="auto_title_run">
+        <item>Jutarnje trčanje</item>
+        <item>Popodnevno trčanje</item>
+        <item>Večernje trčanje</item>
+        <item>Noćno trčanje</item>
+    </string-array>
+    <string-array name="auto_title_ride">
+        <item>Jutarnja vožnja</item>
+        <item>Popodnevna vožnja</item>
+        <item>Večernja vožnja</item>
+        <item>Noćna vožnja</item>
+    </string-array>
+    <string-array name="auto_title_hike">
+        <item>Jutarnje planinarenje</item>
+        <item>Popodnevno planinarenje</item>
+        <item>Večernje planinarenje</item>
+        <item>Noćno planinarenje</item>
+    </string-array>
+
+    <!-- Recording the phone stopped -->
+    <string name="recovery_title">Nezavršeno snimanje</string>
+    <string name="recovery_text">Snimanje (%1$s, početak %2$s) je prekinuto, verovatno zato što je telefon zaustavio aplikaciju. Snimljeno do tada: %3$s km.</string>
+    <string name="recovery_continue">Nastavi snimanje</string>
+    <string name="recovery_save">Završi i sačuvaj</string>
+
+    <!-- Battery guide -->
+    <string name="battery_title">Snimanje uz isključen ekran</string>
+    <string name="battery_intro">Neki telefoni zaustavljaju aplikacije u pozadini da bi štedeli bateriju, pa se snimanje prekine. Da se to ne bi desilo:</string>
+    <string name="battery_xiaomi">Otvori podešavanja aplikacije, dodirni Napajanje (na starijim telefonima Ušteda baterije) i izaberi Bez ograničenja. Ako vidiš Automatsko pokretanje, uključi i njega.</string>
+    <string name="battery_samsung">Otvori podešavanja aplikacije, dodirni Baterija i izaberi Neograničeno.</string>
+    <string name="battery_huawei">Otvori Podešavanja → Baterija → Pokretanje aplikacija, pronađi RCH, isključi Automatsko upravljanje i dozvoli sve tri opcije.</string>
+    <string name="battery_other">Otvori podešavanja aplikacije, dodirni Baterija i izaberi Bez ograničenja (ili isključi optimizaciju baterije).</string>
+    <string name="battery_already">Optimizacija baterije je već isključena za RCH.</string>
+    <string name="settings_battery">Snimanje uz isključen ekran</string>
+    <string name="settings_battery_text">podešavanja baterije da se snimanje ne prekida</string>
+
+    <!-- Recording notification -->
+    <string name="notification_channel">Snimanje</string>
+    <string name="notification_title">%1$s · %2$s km</string>
+    <string name="notification_pace">Prosečan tempo %1$s /km</string>
+    <string name="notification_speed">Prosečna brzina %1$s km/h</string>
 
     <!-- Settings -->
     <string name="settings_title">Podešavanja</string>
@@ -58,6 +150,12 @@
     <string name="unit_km_int">%1$d km</string>
     <string name="unit_kg">%1$s kg</string>
     <string name="unit_kg_symbol">kg</string>
+    <string name="unit_km">km</string>
+    <string name="unit_m_symbol">m</string>
+    <string name="unit_per_km">/km</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_spm">kor/min</string>
+    <string name="unit_kcal">kcal</string>
 
     <!-- Server not set up (developer builds without local.properties) -->
     <string name="not_configured_title">Server nije podešen</string>

@@ -134,6 +134,12 @@ Za svaku aktivnost se meri:
   - aktivnost kraća od 100 m ili od 1 min nudi odbacivanje.
 - **Štednja baterije:** uputstvo za Xiaomi, Samsung i Huawei (kako isključiti optimizaciju baterije za RCH). Prikazuje se jednom, posle prve aktivnosti.
 - **Dozvole:** `ACCESS_FINE_LOCATION`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, `ACTIVITY_RECOGNITION`. Bez `ACCESS_BACKGROUND_LOCATION`, jer servis kreće dok je aplikacija otvorena.
+- **Ponašanje:**
+  - Nazad tokom snimanja šalje aplikaciju u pozadinu; snimanje teče dalje.
+  - Katanac zaključava dodir (džep); otključava se dugim držanjem.
+  - Obaveštenje ima dugme Pauza/Nastavi.
+  - Ako je aplikacija ugašena, pri sledećem otvaranju nudi se Nastavi snimanje, Završi i sačuvaj ili Odbaci. Vreme dok je bila ugašena računa se kao pauza.
+  - Aktivnosti se čuvaju u Room bazi po korisniku (`rch-<uid>.db`). Odjava je ne briše, brisanje naloga je briše.
 
 ## 6. Aktivnosti, detalji i pretraga
 
@@ -326,3 +332,4 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 | 11. 12. 2026 | Uvoz: NRC → Strava (alatka treće strane) → Strava arhiva → RCH. Bez izvoza u prvoj verziji, jer su podaci na telefonu i na serveru. |
 | 12. 12. 2026 | Server: **Firebase** (Auth i Firestore) umesto Supabase-a. Besplatni Supabase dozvoljava dva aktivna projekta po nalogu, a oba su zauzeta. RCH-u SQL ne treba, jer statistiku računa telefon. Firestore sam čuva i šalje izmene napravljene bez interneta, i ne pauzira se zbog neaktivnosti. GPS tragovi su u Firestore dokumentima, jer Cloud Storage traži Blaze plan. |
 | 12. 12. 2026 | Ćirilica se generiše pri build-u (Gradle zadatak), ne skriptom u `tools/`. Oswald je u aplikaciji kao jedan promenljivi font (OFL licenca ide uz aplikaciju). |
+| 16. 12. 2026 | Snimanje (Faza 2): proračun u čistom Kotlinu (`RecordingEngine`) sa JVM testovima; servis samo drži obaveštenje i wake lock. Mapa: OpenFreeMap `liberty` i `dark`. Ćirilične jedinice: км/ч, ккал. |
