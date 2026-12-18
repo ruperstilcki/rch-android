@@ -63,21 +63,21 @@ Aplikacija otvara iste stranice (ekran za prijavu i Podešavanja; `legal.baseUrl
 
 ## 3. Firebase i Google Cloud (pre prvog izdanja)
 
-1. **SHA otisci upload ključa**: Firebase → **Project settings → General → Your apps → RCH (`app.rch`) → Add
+1. ✅ 19. 12. 2026 **SHA otisci upload ključa**: Firebase → **Project settings → General → Your apps → RCH (`app.rch`) → Add
    fingerprint**: SHA-1 upload ključa, pa još jednom za njegov SHA-256. Firebase iz SHA-1 sam pravi Android OAuth
    klijent za Google prijavu. Bez ovoga prijava ne radi u release verziji.
 2. **E-adresa za podršku** (vidi se na Google ekranu za prijavu): umesto ličnog Gmail-a javna adresa
-   `ruperstilcki90@gmail.com`:
-   - Firebase → **Project settings → Users and permissions → Add member** → `ruperstilcki90@gmail.com`, uloga
-     **Owner** → prihvati pozivnicu sa tog naloga;
-   - Firebase → **Project settings → General → Support email** → izaberi `ruperstilcki90@gmail.com`.
-   - Google Cloud (isti projekat, `run-cycle-hike`) → **Google Auth Platform → Branding**: App name `RCH`, User support
-     email `ruperstilcki90@gmail.com`. Logo ne dodaji (traži Google-ovu proveru).
-3. **API ključ**: Google Cloud → **APIs & Services → Credentials** → API Keys → ključ čija je vrednost ista kao
-   `firebase.apiKey` u `local.properties` (vidi se klikom na „Show key“) → **Application restrictions: Android apps**
-   → **Add** za svaki ključ: Package name `app.rch` + SHA-1 (debug, upload, a posle koraka 5 i sva tri Play ključa) →
-   **Save**. „API restrictions“ ostavi kako je Firebase podesio.
-4. Proveri da `firebase/firestore.rules` u konzoli odgovaraju fajlu (Firestore → Rules).
+   `ruperstilcki90@gmail.com`. Padajuća lista nudi samo članove projekta, i to adresu naloga kojim si prijavljen:
+   - Firebase → ⚙ **Project settings → Users and permissions → Add member** → `ruperstilcki90@gmail.com`, uloga
+     **Owner** → prihvati pozivnicu iz tog Gmail-a;
+   - prijavi se u Firebase konzolu **kao `ruperstilcki90@gmail.com`** → **Project settings → General → Support
+     email** → izaberi tu adresu → Save;
+   - provera: **Authentication → Sign-in method → Google** i Google Cloud → **Google Auth Platform → Branding**
+     pokazuju istu adresu za podršku (App name ostaje `RCH: Run, Cycle, Hike`; logo ne dodaji, traži Google-ovu
+     proveru).
+3. Proveri da `firebase/firestore.rules` u konzoli odgovaraju fajlu (Firestore → Rules).
+
+Ograničenje API ključa je u koraku 5, kad su poznati svi ključevi, da se radi i proverava jednom.
 
 ## 4. Play Console i prvo izdanje
 
@@ -158,8 +158,12 @@ Aplikacija otvara iste stranice (ekran za prijavu i Podešavanja; `legal.baseUrl
    signing** → odeljak **App signing key**. Nove aplikacije same dobijaju „quantum-ready“ hibridni potpis, pa Google
    potpisuje sa **tri** ključa: klasični ključ hibridnog potpisa, post-kvantni (ML-DSA-65) i poseban klasični ključ za
    uređaje pre Android 17. Za **svaki** dodaj SHA-1 i SHA-256 u Firebase (**Project settings → Your apps → RCH → Add
-   fingerprint**) i SHA-1 u API ključ (korak 3.3). Bez ovoga prijava ne radi u verziji instaliranoj sa Play-a.
-2. **App Check** (aplikacija ga već šalje; dok nije uključeno „Enforce“, ništa se ne odbija):
+   fingerprint**) i SHA-1 u API ključ (sledeća tačka). Bez ovoga prijava ne radi u verziji instaliranoj sa Play-a.
+2. **API ključ**: Google Cloud → **APIs & Services → Credentials** → API Keys → **Android key (auto created by
+   Firebase)** (to je `firebase.apiKey` iz `local.properties`) → **Application restrictions: Android apps** → **Add**
+   za svaki ključ: Package name `app.rch` + SHA-1 (debug, upload i tri Play ključa) → **Save**. „API restrictions“
+   ostavi kako je Firebase podesio. Posle toga proveri prijavu u debug verziji i u verziji sa Play-a.
+3. **App Check** (aplikacija ga već šalje; dok nije uključeno „Enforce“, ništa se ne odbija):
    - Firebase → **App Check → Apps → RCH → Play Integrity → Register**: SHA-256 klasičnog Play ključa → Save.
    - Play Console → **App integrity** (odeljak Release) → Play Integrity API → **Link Cloud project** →
      `run-cycle-hike` (mora biti isti projekat kao u Firebase-u).
@@ -199,7 +203,8 @@ Play ključ: service account je isti kao za ostale aplikacije
 
 1. Play Console → **Users and permissions** → service account → App permissions → **Add app** → RCH → Apply →
    **Release apps to testing tracks** → Apply → **Save changes**.
-2. `gh secret set PLAY_SERVICE_ACCOUNT_JSON < ~/Downloads/kljuc.json` (JSON ključ tog service account-a).
+2. `gh secret set PLAY_SERVICE_ACCOUNT_JSON < ~/Downloads/familytreeatlas-play-5d8beceb6fda.json` (JSON ključ
+   tog service account-a), pa ga prebaci u KeePass i obriši iz Downloads.
 3. Dok aplikacija nije prošla prvi Google-ov pregled, Play prima samo nacrte („Only releases with status draft may be
    created on draft app“): `gh variable set PLAY_RELEASE_STATUS --body draft`, a posle odobrenja
    `gh variable delete PLAY_RELEASE_STATUS`.
