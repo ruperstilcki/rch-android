@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -96,7 +97,7 @@ private sealed interface TrackState {
 /** One activity (SPEC §6): map, numbers, charts and splits; edit or delete it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ActivityDetailScreen(id: String, onBack: () -> Unit) {
+fun ActivityDetailScreen(id: String, onBack: () -> Unit, onShare: (String) -> Unit) {
     val container = appContainer()
     val repo = container.activities
     // null while loading; Found(null) when there is no such activity (any more).
@@ -117,6 +118,9 @@ fun ActivityDetailScreen(id: String, onBack: () -> Unit) {
                 },
                 actions = {
                     if (row != null) {
+                        IconButton(onClick = { onShare(row.id) }) {
+                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.detail_share))
+                        }
                         IconButton(onClick = { editing = true }) {
                             Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.detail_edit))
                         }

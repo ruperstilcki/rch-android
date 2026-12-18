@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faze 5 (statistika) i 6 (rekordi i medalje) su napisane i proverene na emulatoru sa demo podacima; radi se Faza 7 (deljenje slikom). Za kraj faza 4, 5 i 6 treba tvoja Strava arhiva (uvoz, pa provera brojki i medalja). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
+> **Trenutno:** Faze 5 (statistika) i 6 (rekordi i medalje) su napisane i proverene na emulatoru sa demo podacima; Faza 7 (deljenje slikom) je napisana i proverena na emulatoru; radi se priprema Faze 8 (objava). Za kraj faza 4, 5 i 6 treba tvoja Strava arhiva (uvoz, pa provera brojki i medalja). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 4 | Uvoz (Strava arhiva, GPX/TCX/FIT) | ⏳ |
 | 5 | Statistika | ⏳ napisano, čeka tvoju istoriju |
 | 6 | Rekordi i medalje | ⏳ napisano, čeka tvoju istoriju |
-| 7 | Deljenje slikom | ⏳ |
+| 7 | Deljenje slikom | ⏳ napisano, čeka test na telefonu |
 | 8 | Objava | ⏳ |
 
 ---
@@ -131,10 +131,14 @@
 
 ## Faza 7: Deljenje slikom
 
-- [ ] Šabloni: mapa + brojke, samo ruta (providna), samo brojke, statistika, medalja ili rekord
-- [ ] Formati 1080 × 1920 i 1080 × 1080, `MapSnapshotter` za mapu
-- [ ] Privatna zona (200 m na početku i kraju)
-- [ ] Android meni za deljenje preko `FileProvider`-a
+- [x] Šabloni: mapa + brojke, samo ruta (providna, kao nalepnica), samo brojke, statistika perioda, medalja ili rekord
+- [x] Formati 1080 × 1920 (priča) i 1080 × 1080 (objava); mapa iz `MapSnapshotter`-a (OpenFreeMap, tamni stil, sa navodom izvora), bez interneta ruta bez mape
+- [x] Privatna zona iz podešavanja (podrazumevano 200 m oko početka i kraja, i gde god ruta prođe kroz njih)
+- [x] Android meni za deljenje preko `FileProvider`-a, i „Sačuvaj“ u Slike/RCH (Android 10+, bez dozvole)
+- [x] Ulazi: dugme „Podeli“ na detaljima aktivnosti, u Statistici, na medalji i u prozoru nove medalje
+- [x] JVM testovi: privatna zona (5), ruta ekrana za deljenje (2)
+- [x] Provera na emulatoru: svi šabloni i formati, mapa sa interneta, čuvanje u galeriju, sistemski meni za deljenje (debug: `--es screen share --es of activity|stats|medal`)
+- [ ] Provera na telefonu: slanje na WhatsApp i Instagram story
 
 **Gotovo kad:** slika se šalje na WhatsApp i Instagram story i izgleda dobro na oba.
 

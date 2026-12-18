@@ -62,6 +62,8 @@ import app.rch.ui.medals.MedalsScreen
 import app.rch.ui.record.RecordScreen
 import app.rch.ui.record.RecoveryDialog
 import app.rch.ui.settings.SettingsScreen
+import app.rch.ui.share.ShareScreen
+import app.rch.ui.share.ShareSubject
 import app.rch.ui.stats.StatsScreen
 import kotlinx.coroutines.launch
 import kotlin.reflect.KClass
@@ -131,11 +133,16 @@ fun AppNavHost() {
             composable<ActivitiesRoute> {
                 ActivitiesScreen(onOpen = { nav.navigate(ActivityDetailRoute(it)) }, onImport = { nav.navigate(ImportRoute) })
             }
-            composable<StatsRoute> { StatsScreen(onShare = {}, onImport = { nav.navigate(ImportRoute) }) }
+            composable<StatsRoute> {
+                StatsScreen(
+                    onShare = { nav.navigate(ShareRoute(ShareSubject.Stats(it).encode())) },
+                    onImport = { nav.navigate(ImportRoute) },
+                )
+            }
             composable<MedalsRoute> {
                 MedalsScreen(
                     onOpenActivity = { nav.navigate(ActivityDetailRoute(it)) },
-                    onShare = {},
+                    onShare = { nav.navigate(ShareRoute(ShareSubject.MedalOf(it.type.id).encode())) },
                     onImport = { nav.navigate(ImportRoute) },
                 )
             }
@@ -143,17 +150,27 @@ fun AppNavHost() {
             composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }, onImport = { nav.navigate(ImportRoute) }) }
             composable<ImportRoute> { ImportScreen(onBack = { nav.popBackStack() }) }
             composable<ActivityDetailRoute> { entry ->
-                ActivityDetailScreen(entry.toRoute<ActivityDetailRoute>().id, onBack = { nav.popBackStack() })
+                ActivityDetailScreen(
+                    entry.toRoute<ActivityDetailRoute>().id,
+                    onBack = { nav.popBackStack() },
+                    onShare = { nav.navigate(ShareRoute(ShareSubject.Activity(it).encode())) },
+                )
+            }
+            composable<ShareRoute> { entry ->
+                ShareScreen(entry.toRoute<ShareRoute>().subject, onBack = { nav.popBackStack() })
             }
         }
     }
 
     // New medals and records (SPEC §8), never over a recording, its summary or an import.
-    val calm = destination != null && !destination.hasRoute(RecordRoute::class) && !destination.hasRoute(ImportRoute::class)
+    val calm = destination != null && listOf(RecordRoute::class, ImportRoute::class, ShareRoute::class).none { destination.hasRoute(it) }
     if (celebrate.isNotEmpty() && calm && unfinished == null) {
         MedalCelebration(
             medals = celebrate,
-            onShare = { container.records.celebrated() },
+            onShare = { medal ->
+                container.records.celebrated()
+                nav.navigate(ShareRoute(ShareSubject.MedalOf(medal.type.id).encode()))
+            },
             onDismiss = { container.records.celebrated() },
         )
     }

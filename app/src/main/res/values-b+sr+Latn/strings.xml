@@ -421,4 +421,37 @@
     <string name="stats_active_per_week">U proseku %1$s dana nedeljno od %2$s</string>
     <string name="medals_show_all">Prikaži sve (%1$d)</string>
     <string name="medals_show_less">Prikaži manje</string>
+
+    <!-- Share image (Phase 7) -->
+    <string name="share_title">Podeli</string>
+    <string name="share_template_map">Mapa</string>
+    <string name="share_template_route">Samo ruta</string>
+    <string name="share_template_numbers">Brojke</string>
+    <string name="share_format_story">Priča 9:16</string>
+    <string name="share_format_square">Objava 1:1</string>
+    <string name="share_send">Podeli</string>
+    <string name="share_save">Sačuvaj</string>
+    <string name="share_saved">Sačuvano u Slike/RCH</string>
+    <string name="share_save_failed">Slika nije sačuvana</string>
+    <string name="share_no_app">Nijedna aplikacija na telefonu ne može da primi sliku</string>
+    <string name="share_chooser">Podeli sliku</string>
+    <string name="share_missing">Ovde više nema šta da se podeli.</string>
+    <string name="share_privacy">Početak i kraj rute su skriveni (%1$s). Menja se u podešavanjima.</string>
+    <string name="share_privacy_all">Cela ruta je u privatnoj zoni, pa se vide samo brojke.</string>
+    <string name="share_no_map">Mapa nije učitana (nema interneta?), pa je ruta nacrtana bez nje.</string>
+    <string name="share_preview_description">Pregled slike</string>
+    <string name="share_time">Vreme</string>
+    <string name="share_ascent">Uspon</string>
+    <string name="share_pace">Tempo /km</string>
+    <string name="share_speed">Brzina km/h</string>
+    <string name="share_highest">Najviša tačka</string>
+    <string name="share_record">Lični rekord</string>
+    <string name="share_medal">Nova medalja</string>
+    <string name="detail_share">Podeli</string>
+    <!-- Only the word under a number, which is shown on its own. -->
+    <plurals name="share_activities" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Aktivnost</item>
+        <item quantity="few">Aktivnosti</item>
+        <item quantity="other">Aktivnosti</item>
+    </plurals>
 </resources>

@@ -412,4 +412,35 @@
     <string name="stats_active_per_week">On average %1$s days a week since %2$s</string>
     <string name="medals_show_all">Show all (%1$d)</string>
     <string name="medals_show_less">Show fewer</string>
+
+    <!-- Share image (Phase 7) -->
+    <string name="share_title">Share</string>
+    <string name="share_template_map">Map</string>
+    <string name="share_template_route">Route only</string>
+    <string name="share_template_numbers">Numbers</string>
+    <string name="share_format_story">Story 9:16</string>
+    <string name="share_format_square">Post 1:1</string>
+    <string name="share_send">Share</string>
+    <string name="share_save">Save</string>
+    <string name="share_saved">Saved to Pictures/RCH</string>
+    <string name="share_save_failed">The image could not be saved</string>
+    <string name="share_no_app">No app on this phone can take the image</string>
+    <string name="share_chooser">Share image</string>
+    <string name="share_missing">There is nothing to share here any more.</string>
+    <string name="share_privacy">Start and end of the route are hidden (%1$s). You can change this in settings.</string>
+    <string name="share_privacy_all">The whole route is inside the privacy zone, so only the numbers are shown.</string>
+    <string name="share_no_map">The map could not be loaded (no internet?), so the route is drawn without it.</string>
+    <string name="share_preview_description">Preview of the image</string>
+    <string name="share_time">Time</string>
+    <string name="share_ascent">Climb</string>
+    <string name="share_pace">Pace /km</string>
+    <string name="share_speed">Speed km/h</string>
+    <string name="share_highest">Highest point</string>
+    <string name="share_record">Personal record</string>
+    <string name="share_medal">New medal</string>
+    <string name="detail_share">Share</string>
+    <plurals name="share_activities">
+        <item quantity="one">Activity</item>
+        <item quantity="other">Activities</item>
+    </plurals>
 </resources>

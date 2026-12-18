@@ -1,5 +1,15 @@
 package app.rch.debug
 
+import app.rch.data.PrivacyZone
+import app.rch.domain.Polyline
+import app.rch.domain.RoutePrivacy
+import app.rch.share.ShareFormat
+import app.rch.share.ShareTemplate
+import app.rch.ui.record.appLocale
+import app.rch.ui.share.ShareContent
+import app.rch.ui.share.activityCard
+import app.rch.ui.share.medalCard
+import app.rch.ui.share.statsCard
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -41,9 +51,13 @@ import java.time.ZoneId
  *
  *     adb shell am start -n app.rch/.debug.PreviewActivity --es screen stats --es period MONTH
  *
- * screen: home, stats, medals, celebrate; period (stats): WEEK, MONTH, YEAR, ALL; sport: run, ride,
- * hike; light: true for the light theme.
+ * screen: home, stats, medals, celebrate, share; period (stats): WEEK, MONTH, YEAR, ALL; sport: run,
+ * ride, hike; light: true for the light theme. For share: of = activity, stats or medal (medal: a
+ * medal id, as pr.run.5000), template = MAP, ROUTE or NUMBERS, format = STORY or SQUARE.
  */
+/** What the share preview shows. */
+private data class ShareDemo(val of: String, val medal: String, val template: ShareTemplate, val format: ShareFormat)
+
 class PreviewActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
@@ -58,12 +72,18 @@ class PreviewActivity : ComponentActivity() {
         val screen = intent.getStringExtra("screen") ?: "home"
         val period = intent.getStringExtra("period")?.let { StatsPeriod.valueOf(it) } ?: StatsPeriod.MONTH
         val sport = intent.getStringExtra("sport")?.let { Sport.fromKey(it) }
-        setContent { RchTheme(!light) { Preview(screen, period, sport) } }
+        val share = ShareDemo(
+            of = intent.getStringExtra("of") ?: "activity",
+            medal = intent.getStringExtra("medal") ?: "pr.run.5000",
+            template = intent.getStringExtra("template")?.let { ShareTemplate.valueOf(it) } ?: ShareTemplate.MAP,
+            format = intent.getStringExtra("format")?.let { ShareFormat.valueOf(it) } ?: ShareFormat.STORY,
+        )
+        setContent { RchTheme(!light) { Preview(screen, period, sport, share) } }
     }
 }
 
 @Composable
-private fun Preview(screen: String, startPeriod: StatsPeriod, startSport: Sport?) {
+private fun Preview(screen: String, startPeriod: StatsPeriod, startSport: Sport?, share: ShareDemo) {
     val zone = remember { ZoneId.systemDefault() }
     val today = remember { LocalDate.now(zone) }
     val resources = LocalResources.current
@@ -76,6 +96,21 @@ private fun Preview(screen: String, startPeriod: StatsPeriod, startSport: Sport?
     var sport by remember { mutableStateOf(startSport) }
     var anchor by remember { mutableStateOf(today) }
     var tab by remember { mutableStateOf(screen) }
+
+    if (tab == "share") {
+        val locale = appLocale
+        val card = when (share.of) {
+            "stats" -> statsCard(remember { Statistics.report(demo.activities, startPeriod, today, today, startSport, zone) }, locale)
+            "medal" -> medalCard(board.all.first { it.type.id == share.medal }, locale)
+            else -> {
+                val row = remember { demo.activities.filter { (startSport == null || it.sport == startSport.key) && it.route.isNotEmpty() }.maxBy { it.startTime } }
+                val route = remember(row) { RoutePrivacy.hideEnds(listOf(Polyline.decode(row.route)), PrivacyZone.DEFAULT) }
+                activityCard(row, route, locale)
+            }
+        }
+        ShareContent(card, missing = false, privacyM = PrivacyZone.DEFAULT, onBack = {}, startTemplate = share.template, startFormat = share.format)
+        return
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),

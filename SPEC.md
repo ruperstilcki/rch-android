@@ -216,7 +216,9 @@ Odobreno 11. 12. 2026 (opcija A).
   5. nova medalja ili rekord.
 - **Formati:** 1080 × 1920 (story) i 1080 × 1080 (objava).
 - **Slanje:** Android meni za deljenje (`ACTION_SEND` + `FileProvider`) → WhatsApp, Instagram, Viber…
-- **Privatnost:** prvih i poslednjih 200 m rute se po podrazumevanju ne vidi, da se ne vidi kuća. Ovo se isključuje u podešavanjima.
+- **Privatnost:** ruta se ne crta bliže od 200 m (po podrazumevanju) početku i kraju, ni kad kasnije prođe pored njih, da se ne vidi kuća. Linija se ne produžava do ivice kruga, jer bi krajevi na istom krugu odali njegov centar. Mapa se kadrira samo na vidljivi deo rute. Ako je cela ruta u zoni, slika ima samo brojke. Zona se menja u podešavanjima (isključeno, 200 m, 500 m, 1 km).
+- **Mapa:** snimak OpenFreeMap tamnog stila (`MapSnapshotter`) sa navodom „OpenFreeMap © OpenMapTiles © OpenStreetMap“. Bez interneta ruta se crta bez mape.
+- **Čuvanje:** pored deljenja, slika se može sačuvati u Slike/RCH (Android 10 i noviji, bez dozvole za skladište).
 
 ## 10. Uvoz
 
@@ -356,5 +358,6 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 | 12. 12. 2026 | Ćirilica se generiše pri build-u (Gradle zadatak), ne skriptom u `tools/`. Oswald je u aplikaciji kao jedan promenljivi font (OFL licenca ide uz aplikaciju). |
 | 16. 12. 2026 | Snimanje (Faza 2): proračun u čistom Kotlinu (`RecordingEngine`) sa JVM testovima; servis samo drži obaveštenje i wake lock. Mapa: OpenFreeMap `liberty` i `dark`. Ćirilične jedinice: км/ч, ккал. |
 | 17. 12. 2026 | Uvoz (Faza 4): sopstveni FIT čitač umesto Garmin FIT SDK-a (bez nove zavisnosti; čita samo poruke record, event, session, sport i activity). Uvezene tačke idu kroz `RecordingEngine`, sa istim ublažavanjem kao snimanje (izmereno na šumnim tragovima telefona i retkim tragovima sata). Pravi fajlovi korisnika se ne stavljaju u javni repo: testovi koriste sintetičke fajlove, a pravi idu u `private-tracks/` (git ga ignoriše). |
+| 18. 12. 2026 | Deljenje (Faza 7): slika se crta android.graphics Canvas-om (radi van glavne niti, bez prozora), po dizajnu „Share“. Mapa je snimak MapLibre `MapSnapshotter`-a sa rutom kao slojem mape. Privatna zona briše tačke u krugu oko početka i kraja, bez interpolacije do ivice kruga. |
 | 18. 12. 2026 | Statistika i medalje (Faze 5 i 6): sve se računa na telefonu. Najbolji segmenti se čuvaju samo lokalno (tabela `efforts`), jer bi novo polje u Firestore-u tražilo izmenu i objavu pravila, a segmenti se mogu ponovo izračunati iz traga. Vreme segmenta je „vreme trke“ (bez ručnih pauza, sa stajanjem). Tragovi za segmente na novom telefonu skidaju se samo preko Wi-Fi-ja. |
 | 16. 12. 2026 | Sinhronizacija (Faza 3): aktivnost ima dva vremena, `editedAt` sa telefona za rešavanje konflikta i `updatedAt` sa servera za povlačenje, pa netačan sat telefona ne preskače izmene. Trag je u delovima `tracks/{id}_{deo}`. Mini mape u listi se crtaju bez pločica, iz rute. Pretraga ne razlikuje ćirilicu, latinicu ni kvačice. Odjava briše lokalnu bazu. |
