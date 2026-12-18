@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: the screens with made-up data, for checks and store screenshots
+             without an account. Started with adb (see PreviewActivity). -->
+        <activity
+            android:name=".debug.PreviewActivity"
+            android:exported="true"
+            android:theme="@style/Theme.RCH" />
+    </application>
+</manifest>

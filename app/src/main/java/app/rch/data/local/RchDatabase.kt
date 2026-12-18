@@ -113,6 +113,20 @@ data class TrackPointEntity(
     }
 }
 
+/**
+ * The fastest stretches of one activity (SPEC §8.1), measured once from its track and kept on the
+ * phone only: records and medals come from these, so they never need every track at once.
+ * [efforts] is [app.rch.domain.BestEfforts.encode]d; empty when there is no track to measure.
+ */
+@Entity(
+    tableName = "efforts",
+    foreignKeys = [ForeignKey(ActivityEntity::class, ["id"], ["activityId"], onDelete = ForeignKey.CASCADE)],
+)
+data class EffortsEntity(@PrimaryKey val activityId: String, val version: Int, val efforts: String)
+
+/** An activity whose efforts are still to be measured. */
+data class EffortsTodo(val id: String, val distanceM: Double, val hasRoute: Boolean)
+
 /** Small values of the sync, such as the server time of the last download. */
 @Entity(tableName = "sync_state")
 data class SyncValue(@PrimaryKey val key: String, val value: Long)
@@ -182,6 +196,21 @@ interface ActivityDao {
     @Upsert
     suspend fun upsertAll(activities: List<ActivityEntity>)
 
+    @Query("SELECT * FROM efforts")
+    fun efforts(): Flow<List<EffortsEntity>>
+
+    @Upsert
+    suspend fun upsertEfforts(efforts: EffortsEntity)
+
+    /** Saved activities without efforts of the current [version], newest first. */
+    @Query(
+        "SELECT a.id AS id, a.distanceM AS distanceM, (a.route != '') AS hasRoute FROM activities a " +
+            "LEFT JOIN efforts e ON e.activityId = a.id " +
+            "WHERE a.status = '${ActivityStatus.SAVED}' AND a.deletedAt IS NULL AND (e.activityId IS NULL OR e.version < :version) " +
+            "ORDER BY a.startTime DESC",
+    )
+    suspend fun withoutEfforts(version: Int): List<EffortsTodo>
+
     /** A batch of imported activities with their tracks, all or nothing. */
     @Transaction
     suspend fun insertImported(activities: List<ActivityEntity>, points: List<TrackPointEntity>) {
@@ -200,10 +229,14 @@ class Converters {
 }
 
 @Database(
-    entities = [ActivityEntity::class, TrackPointEntity::class, SyncValue::class],
-    version = 2,
+    entities = [ActivityEntity::class, TrackPointEntity::class, SyncValue::class, EffortsEntity::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2, spec = RchDatabase.AddSync::class)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2, spec = RchDatabase.AddSync::class),
+        // Phase 6: the efforts of every activity, measured again from the tracks.
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class RchDatabase : RoomDatabase() {

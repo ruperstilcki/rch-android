@@ -41,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -58,6 +57,7 @@ import app.rch.ui.history.ActivitiesScreen
 import app.rch.ui.history.ActivityDetailScreen
 import app.rch.ui.home.HomeScreen
 import app.rch.ui.importer.ImportScreen
+import app.rch.ui.medals.MedalCelebration
 import app.rch.ui.medals.MedalsScreen
 import app.rch.ui.record.RecordScreen
 import app.rch.ui.record.RecoveryDialog
@@ -88,6 +88,7 @@ fun AppNavHost() {
     val recorder = container.recorder
     val inbox = container.importInbox
     val openImport by inbox.openRequested.collectAsStateWithLifecycle()
+    val celebrate by container.records.celebrate.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var unfinished by remember { mutableStateOf<ActivityEntity?>(null) }
 
@@ -113,17 +114,31 @@ fun AppNavHost() {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showTabs) {
-                TabBar(destination, onTab = { nav.navigateTab(it) }, onStart = { nav.navigate(RecordRoute) })
+                val selected = (leftTabs + rightTabs).firstOrNull { destination?.hasRoute(it.routeClass) == true }?.routeClass
+                TabBar(selected, onTab = { nav.navigateTab(it) }, onStart = { nav.navigate(RecordRoute) })
             }
         },
     ) { padding ->
         NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
-            composable<HomeRoute> { HomeScreen(onSettings = { nav.navigate(SettingsRoute) }) }
+            composable<HomeRoute> {
+                HomeScreen(
+                    onSettings = { nav.navigate(SettingsRoute) },
+                    onOpenActivity = { nav.navigate(ActivityDetailRoute(it)) },
+                    onMedals = { nav.navigateTab(MedalsRoute) },
+                    onImport = { nav.navigate(ImportRoute) },
+                )
+            }
             composable<ActivitiesRoute> {
                 ActivitiesScreen(onOpen = { nav.navigate(ActivityDetailRoute(it)) }, onImport = { nav.navigate(ImportRoute) })
             }
-            composable<StatsRoute> { StatsScreen() }
-            composable<MedalsRoute> { MedalsScreen() }
+            composable<StatsRoute> { StatsScreen(onShare = {}, onImport = { nav.navigate(ImportRoute) }) }
+            composable<MedalsRoute> {
+                MedalsScreen(
+                    onOpenActivity = { nav.navigate(ActivityDetailRoute(it)) },
+                    onShare = {},
+                    onImport = { nav.navigate(ImportRoute) },
+                )
+            }
             composable<RecordRoute> { RecordScreen(onClose = { nav.popBackStack() }) }
             composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }, onImport = { nav.navigate(ImportRoute) }) }
             composable<ImportRoute> { ImportScreen(onBack = { nav.popBackStack() }) }
@@ -131,6 +146,16 @@ fun AppNavHost() {
                 ActivityDetailScreen(entry.toRoute<ActivityDetailRoute>().id, onBack = { nav.popBackStack() })
             }
         }
+    }
+
+    // New medals and records (SPEC §8), never over a recording, its summary or an import.
+    val calm = destination != null && !destination.hasRoute(RecordRoute::class) && !destination.hasRoute(ImportRoute::class)
+    if (celebrate.isNotEmpty() && calm && unfinished == null) {
+        MedalCelebration(
+            medals = celebrate,
+            onShare = { container.records.celebrated() },
+            onDismiss = { container.records.celebrated() },
+        )
     }
 
     unfinished?.let { row ->
@@ -166,8 +191,9 @@ private fun NavHostController.navigateTab(route: Any) {
     }
 }
 
+/** The bottom bar; [selected] is the route class of the open tab. Also used by the debug preview. */
 @Composable
-private fun TabBar(destination: NavDestination?, onTab: (Any) -> Unit, onStart: () -> Unit) {
+internal fun TabBar(selected: KClass<*>?, onTab: (Any) -> Unit, onStart: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -178,7 +204,7 @@ private fun TabBar(destination: NavDestination?, onTab: (Any) -> Unit, onStart: 
                     .height(72.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                leftTabs.forEach { TabItem(it, destination, onTab) }
+                leftTabs.forEach { TabItem(it, selected, onTab) }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Surface(
                         onClick = onStart,
@@ -192,15 +218,15 @@ private fun TabBar(destination: NavDestination?, onTab: (Any) -> Unit, onStart: 
                         }
                     }
                 }
-                rightTabs.forEach { TabItem(it, destination, onTab) }
+                rightTabs.forEach { TabItem(it, selected, onTab) }
             }
         }
     }
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: Tab, destination: NavDestination?, onTab: (Any) -> Unit) {
-    val selected = destination?.hasRoute(tab.routeClass) == true
+private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: Tab, open: KClass<*>?, onTab: (Any) -> Unit) {
+    val selected = open == tab.routeClass
     val color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         Modifier

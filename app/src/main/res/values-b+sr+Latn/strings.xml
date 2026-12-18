@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Serbian Latin. Serbian Cyrillic (values-sr) is generated from this file on every build. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Common actions -->
     <string name="action_back">Nazad</string>
     <string name="action_cancel">Otkaži</string>
@@ -16,17 +16,12 @@
     <string name="tab_medals">Medalje</string>
 
     <!-- Placeholders until the phase that fills the screen (ROADMAP.md) -->
-    <string name="coming_soon">Uskoro</string>
-    <string name="coming_phase">Faza %1$d</string>
 
     <!-- Home -->
     <string name="home_week_title">Ova nedelja</string>
     <string name="home_profile">Profil i podešavanja</string>
-    <string name="home_placeholder">Ovde će biti nedeljni pregled, poslednja aktivnost, izazov meseca i sledeća medalja.</string>
 
     <!-- Activities, statistics, medals -->
-    <string name="stats_placeholder">Ovde će biti zbirovi po nedeljama, mesecima i godinama, grafikoni i aktivni dani.</string>
-    <string name="medals_placeholder">Ovde će biti lični rekordi, nizovi, ukupna kilometraža i mesečni izazovi.</string>
 
     <!-- Sports -->
     <string name="sport_run">Trčanje</string>
@@ -273,4 +268,157 @@
     <string name="import_type_workout">trening</string>
     <string name="import_type_yoga">joga</string>
     <string name="import_type_ski">skijanje</string>
+
+    <!-- Statistics and Home (Phase 5) -->
+    <string name="duration_hm">%1$d h %2$d min</string>
+    <string name="duration_m">%1$d min</string>
+    <string name="stats_period_week">Nedelja</string>
+    <string name="stats_period_month">Mesec</string>
+    <string name="stats_period_year">Godina</string>
+    <string name="stats_period_all">Sve</string>
+    <string name="stats_all_sports">Sve</string>
+    <string name="stats_all_time">Sve vreme</string>
+    <string name="stats_previous">Prethodni period</string>
+    <string name="stats_next">Sledeći period</string>
+    <string name="stats_vs_same_week">u odnosu na isti deo prošle nedelje</string>
+    <string name="stats_vs_same_month">u odnosu na isti period prošlog meseca</string>
+    <string name="stats_vs_same_year">u odnosu na isti period prošle godine</string>
+    <string name="stats_vs_week">u odnosu na nedelju pre</string>
+    <string name="stats_vs_month">u odnosu na mesec pre</string>
+    <string name="stats_vs_year">u odnosu na godinu pre</string>
+    <string name="stats_total_time">ukupno vreme</string>
+    <string name="stats_ascent">uspon</string>
+    <string name="stats_longest">najduža (%1$s, %2$s)</string>
+    <string name="stats_avg_pace">prosečan tempo</string>
+    <string name="stats_avg_speed">prosečna brzina</string>
+    <string name="stats_by_day">Distanca po danima</string>
+    <string name="stats_by_month">Distanca po mesecima</string>
+    <string name="stats_by_year">Distanca po godinama</string>
+    <string name="stats_chart_description">Grafikon distance za period, u kilometrima</string>
+    <string name="stats_sports">Udeo sportova</string>
+    <string name="stats_active_days">Aktivni dani</string>
+    <string name="stats_year_description">Aktivni dani u godini, po nedeljama</string>
+    <string name="stats_empty_title">Još nema statistike</string>
+    <string name="stats_empty_text">Zbirovi, grafikoni i aktivni dani se pojavljuju kad snimiš ili uvezeš aktivnosti.</string>
+    <string name="stats_period_empty">Nema aktivnosti u ovom periodu.</string>
+    <string name="stats_share">Podeli statistiku</string>
+    <string name="home_ascent">%1$s m uspona</string>
+    <string name="home_last_activity">Poslednja aktivnost</string>
+    <string name="home_challenge">Izazov meseca</string>
+    <string name="home_next_medal">Sledeća medalja</string>
+    <string name="home_to_go">još %1$s</string>
+    <string name="home_challenge_done">Ispunjeno ovog meseca</string>
+    <string name="home_today">Danas, %1$s</string>
+    <string name="home_yesterday">Juče, %1$s</string>
+    <string name="home_empty_title">Dobro došli u RCH</string>
+    <string name="home_empty_text">Dodirni Start da snimiš trčanje, vožnju ili planinarenje, ili prenesi celu istoriju iz Strave.</string>
+    <string name="home_week_chart">Distanca po danima ove nedelje</string>
+    <!-- Only the word under a big number, which is shown on its own. -->
+    <plurals name="stats_activities" tools:ignore="ImpliedQuantity">
+        <item quantity="one">aktivnost</item>
+        <item quantity="few">aktivnosti</item>
+        <item quantity="other">aktivnosti</item>
+    </plurals>
+    <plurals name="stats_active_of">
+        <item quantity="one">%1$d od %2$d dana</item>
+        <item quantity="few">%1$d od %2$d dana</item>
+        <item quantity="other">%1$d od %2$d dana</item>
+    </plurals>
+    <plurals name="stats_active_total">
+        <item quantity="one">%d aktivan dan</item>
+        <item quantity="few">%d aktivna dana</item>
+        <item quantity="other">%d aktivnih dana</item>
+    </plurals>
+    <plurals name="home_days_left">
+        <item quantity="one">još %d dan</item>
+        <item quantity="few">još %d dana</item>
+        <item quantity="other">još %d dana</item>
+    </plurals>
+
+    <!-- Records and medals (Phase 6) -->
+    <string name="medals_earned">osvojeno %1$d od %2$d</string>
+    <string name="medals_cat_all">Sve</string>
+    <string name="medals_cat_records">Rekordi</string>
+    <string name="medals_cat_firsts">Prvi put</string>
+    <string name="medals_cat_streaks">Nizovi</string>
+    <string name="medals_cat_totals">Ukupno</string>
+    <string name="medals_cat_challenges">Izazovi</string>
+    <string name="medals_records_sport">Rekordi · %1$s</string>
+    <string name="medals_challenges_month">Izazovi · %1$s</string>
+    <string name="medals_past_challenges">Raniji izazovi</string>
+    <string name="medals_not_yet">još nije</string>
+    <string name="medals_locked">zaključano</string>
+    <string name="medals_earned_state">osvojeno</string>
+    <string name="medals_empty_title">Još nema medalja</string>
+    <string name="medals_empty_text">Rekordi i medalje dolaze iz tvojih aktivnosti. Snimi jednu, ili uvezi istoriju i dobij stare medalje sa pravim datumima.</string>
+    <string name="medal_first_run">Prvo trčanje</string>
+    <string name="medal_first_ride">Prva vožnja</string>
+    <string name="medal_first_hike">Prvo planinarenje</string>
+    <string name="medal_first_5k">Prvih 5 km</string>
+    <string name="medal_first_10k">Prvih 10 km</string>
+    <string name="medal_first_half">Prvi polumaraton</string>
+    <string name="medal_first_marathon">Prvi maraton</string>
+    <string name="medal_first_ride_km">Prvih %1$d km u vožnji</string>
+    <string name="medal_first_ascent">Prvih %1$s m uspona</string>
+    <string name="medal_total_run">%1$s km trčanja</string>
+    <string name="medal_total_ride">%1$s km biciklom</string>
+    <string name="medal_total_hike">%1$s km planinarenja</string>
+    <string name="medal_total_ascent">%1$s m uspona</string>
+    <string name="medal_everest">Everest</string>
+    <string name="medal_challenge_run50">50 km trčanja</string>
+    <string name="medal_challenge_ride200">200 km biciklom</string>
+    <string name="medal_challenge_hike3">3 planinarenja</string>
+    <string name="medal_challenge_days12">Aktivan 12 dana</string>
+    <string name="record_km">%1$s km</string>
+    <string name="record_half">Polumaraton</string>
+    <string name="record_marathon">Maraton</string>
+    <string name="record_longest_run">Najduže trčanje</string>
+    <string name="record_longest_ride">Najduža vožnja</string>
+    <string name="record_longest_hike">Najduže planinarenje</string>
+    <string name="record_most_ascent">Najveći uspon</string>
+    <string name="record_highest">Najviša tačka</string>
+    <string name="medal_earned_on">Osvojeno %1$s</string>
+    <string name="medal_history">Istorija</string>
+    <string name="medal_open_activity">Otvori aktivnost</string>
+    <string name="medal_share">Podeli</string>
+    <string name="medal_new">Nova medalja!</string>
+    <string name="medal_new_record">Novi rekord!</string>
+    <string name="medal_nice">Super</string>
+    <string name="medal_record_how">Najbrži deo te dužine unutar bilo koje tvoje aktivnosti. Stajanje na semaforu se računa, pauza ne.</string>
+    <string name="medal_challenge_how">Novi izazov svakog meseca. Kad ga ispuniš, ostaje kao medalja tog meseca.</string>
+    <plurals name="medal_streak_days">
+        <item quantity="one">%d dan zaredom</item>
+        <item quantity="few">%d dana zaredom</item>
+        <item quantity="other">%d dana zaredom</item>
+    </plurals>
+    <plurals name="medal_streak_weeks">
+        <item quantity="one">%d nedelja zaredom</item>
+        <item quantity="few">%d nedelje zaredom</item>
+        <item quantity="other">%d nedelja zaredom</item>
+    </plurals>
+    <plurals name="medals_measuring">
+        <item quantity="one">Rekordi: još se meri %d aktivnost…</item>
+        <item quantity="few">Rekordi: još se mere %d aktivnosti…</item>
+        <item quantity="other">Rekordi: još se meri %d aktivnosti…</item>
+    </plurals>
+    <plurals name="medal_days_unit">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <plurals name="medal_weeks_unit">
+        <item quantity="one">%d nedelja</item>
+        <item quantity="few">%d nedelje</item>
+        <item quantity="other">%d nedelja</item>
+    </plurals>
+    <plurals name="medal_count_unit">
+        <item quantity="one">%d aktivnost</item>
+        <item quantity="few">%d aktivnosti</item>
+        <item quantity="other">%d aktivnosti</item>
+    </plurals>
+
+    <!-- Statistics and medals, more -->
+    <string name="stats_active_per_week">U proseku %1$s dana nedeljno od %2$s</string>
+    <string name="medals_show_all">Prikaži sve (%1$d)</string>
+    <string name="medals_show_less">Prikaži manje</string>
 </resources>

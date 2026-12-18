@@ -159,10 +159,15 @@ Za svaku aktivnost se meri:
 - **Period:** nedelja, mesec, godina, sve. **Filter:** jedan sport ili „sve“.
 - **Zbirovi:** broj aktivnosti, distanca, vreme, uspon, prosečni tempo ili brzina, najduža aktivnost.
 - **Grafikoni:**
-  - distanca po nedeljama ili mesecima;
+  - distanca po danima (nedelja, mesec), mesecima (godina) ili godinama (sve), po sportovima;
   - poređenje sa prethodnim periodom („+12 % u odnosu na novembar“);
   - udeo sportova;
   - kalendar aktivnih dana.
+- **Pravila računanja:**
+  - Sve se računa na telefonu, iz lokalne baze.
+  - Nedelja počinje ponedeljkom. Dan aktivnosti je lokalni datum u vremenskoj zoni u kojoj je snimljena.
+  - Vreme je vreme u pokretu za trčanje i bicikl (bez auto-pauze), a aktivno vreme za planinarenje.
+  - Tekući period se poredi sa istim brojem dana prethodnog perioda („isti deo prošle nedelje“), završen period sa celim prethodnim.
 
 ## 8. Rekordi i medalje
 
@@ -176,7 +181,10 @@ Rekord je **najbolji segment unutar bilo koje aktivnosti**, ne samo cela aktivno
 | najduže trčanje | najduža vožnja | najveći uspon |
 | najveći uspon | najveći uspon | najviša tačka |
 
-- Računa se kliznim prozorom po kumulativnoj distanci, u linearnom vremenu.
+- Računa se kliznim prozorom po kumulativnoj distanci, u linearnom vremenu. Distanca traga se svodi na distancu aktivnosti, pa se 5 km u segmentu slaže sa kilometrima u aktivnosti.
+- Vreme segmenta je „vreme trke“: ručne pauze se ne računaju, a stajanje na semaforu se računa. Početak segmenta je interpolisan između tačaka.
+- Segment brži od najveće dozvoljene brzine sporta (npr. trčanje brže od rekorda sveta) se odbacuje kao greška GPS-a.
+- Segmenti se čuvaju samo na telefonu (tabela `efforts`, sa verzijom algoritma), ne na serveru. Na novom telefonu se ponovo računaju; tragovi koji nisu na telefonu skidaju se u pozadini, samo preko Wi-Fi-ja.
 - Uvezene aktivnosti bez GPS traga (ručno unete u Stravi) ulaze samo u zbirove, ne i u segmente.
 
 ### 8.2 Medalje
@@ -192,7 +200,9 @@ Sve kategorije:
 | Mesečni izazovi | npr. „50 km trčanja“, „200 km biciklom“, „3 planinarenja“, „aktivan 12 dana“; ispunjen izazov ostaje kao medalja tog meseca („Decembar 2026“) |
 
 - Zaključane medalje su sive i pokazuju napredak („312 / 500 km“).
-- Posle aktivnosti koja otključa medalju prikazuje se kratka animacija.
+- Posle aktivnosti koja otključa medalju prikazuje se kratka animacija. Prikazuju se samo medalje osvojene u poslednja 3 dana, najviše 6 odjednom, da uvoz cele istorije ne otvori stotine prozora. Prvo računanje na novom telefonu samo pamti postojeće medalje.
+- Mesečni izazovi su isti svakog meseca: 50 km trčanja, 200 km biciklom, 3 planinarenja, aktivan 12 dana. Ukupan broj medalja raste za 4 svakog meseca od prve aktivnosti.
+- Nizovi dana i nedelja važe za bilo koji sport. Tekući niz se ne prekida dok današnji dan (ili ova nedelja) nije prošao.
 - Medalje se računaju iz podataka. Uvoz stare istorije zato dodeljuje i stare medalje, sa pravim datumima.
 
 ## 9. Deljenje (slika)
@@ -346,4 +356,5 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 | 12. 12. 2026 | Ćirilica se generiše pri build-u (Gradle zadatak), ne skriptom u `tools/`. Oswald je u aplikaciji kao jedan promenljivi font (OFL licenca ide uz aplikaciju). |
 | 16. 12. 2026 | Snimanje (Faza 2): proračun u čistom Kotlinu (`RecordingEngine`) sa JVM testovima; servis samo drži obaveštenje i wake lock. Mapa: OpenFreeMap `liberty` i `dark`. Ćirilične jedinice: км/ч, ккал. |
 | 17. 12. 2026 | Uvoz (Faza 4): sopstveni FIT čitač umesto Garmin FIT SDK-a (bez nove zavisnosti; čita samo poruke record, event, session, sport i activity). Uvezene tačke idu kroz `RecordingEngine`, sa istim ublažavanjem kao snimanje (izmereno na šumnim tragovima telefona i retkim tragovima sata). Pravi fajlovi korisnika se ne stavljaju u javni repo: testovi koriste sintetičke fajlove, a pravi idu u `private-tracks/` (git ga ignoriše). |
+| 18. 12. 2026 | Statistika i medalje (Faze 5 i 6): sve se računa na telefonu. Najbolji segmenti se čuvaju samo lokalno (tabela `efforts`), jer bi novo polje u Firestore-u tražilo izmenu i objavu pravila, a segmenti se mogu ponovo izračunati iz traga. Vreme segmenta je „vreme trke“ (bez ručnih pauza, sa stajanjem). Tragovi za segmente na novom telefonu skidaju se samo preko Wi-Fi-ja. |
 | 16. 12. 2026 | Sinhronizacija (Faza 3): aktivnost ima dva vremena, `editedAt` sa telefona za rešavanje konflikta i `updatedAt` sa servera za povlačenje, pa netačan sat telefona ne preskače izmene. Trag je u delovima `tracks/{id}_{deo}`. Mini mape u listi se crtaju bez pločica, iz rute. Pretraga ne razlikuje ćirilicu, latinicu ni kvačice. Odjava briše lokalnu bazu. |

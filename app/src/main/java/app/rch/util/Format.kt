@@ -12,9 +12,9 @@ object Format {
     fun km(meters: Double, locale: Locale = Locale.getDefault()): String =
         decimals(locale, 2).format(floorTo(meters / 1000, 2))
 
-    /** Kilometers with one decimal, for totals: 42,2. */
+    /** Kilometers with one decimal, for totals: 42,2 or 1.095,4. */
     fun kmShort(meters: Double, locale: Locale = Locale.getDefault()): String =
-        decimals(locale, 1).format(meters / 1000)
+        decimals(locale, 1).apply { isGroupingUsed = true }.format(meters / 1000)
 
     /** 30:21, or 1:02:03 from an hour on. */
     fun duration(ms: Long): String {
@@ -23,6 +23,12 @@ object Format {
         val m = total % 3600 / 60
         val s = total % 60
         return if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
+    }
+
+    /** Whole hours and the minutes after them, for totals: 13 h 36 min. */
+    fun hoursMinutes(ms: Long): Pair<Int, Int> {
+        val minutes = (ms / 60_000).coerceAtLeast(0)
+        return (minutes / 60).toInt() to (minutes % 60).toInt()
     }
 
     /** Pace in min/km (5:11), or a dash when standing or too slow to mean anything. */

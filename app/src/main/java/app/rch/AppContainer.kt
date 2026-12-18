@@ -7,6 +7,7 @@ import app.rch.data.Backend
 import app.rch.data.ProfileRepository
 import app.rch.data.Settings
 import app.rch.data.ActivityRepository
+import app.rch.data.RecordsRepository
 import app.rch.data.local.LocalDatabases
 import app.rch.importer.ImportInbox
 import app.rch.importer.ImportJobs
@@ -35,6 +36,9 @@ class AppContainer(val application: Application) {
     val databases = LocalDatabases(application)
 
     val activities by lazy { ActivityRepository(application, auth, databases, applicationScope) }
+
+    /** Records and medals (SPEC §8), from the activities. */
+    val records by lazy { RecordsRepository(application, auth, databases, activities, applicationScope) }
 
     /** Import (SPEC §10): files waiting for it, and the background job. */
     val importInbox by lazy { ImportInbox(application, applicationScope) }

@@ -141,36 +141,72 @@ fun RchCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** A tab that a later phase fills in: title and a placeholder card. */
+/** A total time as "13 h 36 min", or "45 min" under an hour. */
 @Composable
-fun TabScreen(title: String, placeholder: String, phase: String) {
+fun durationText(ms: Long): String {
+    val (h, m) = app.rch.util.Format.hoursMinutes(ms)
+    return if (h > 0) stringResource(R.string.duration_hm, h, m) else stringResource(R.string.duration_m, m)
+}
+
+/** The tap-to-retry style empty state used on the tabs: icon, title, text and an optional action. */
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    text: String?,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
     Column(
-        Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.height(44.dp), contentAlignment = Alignment.CenterStart) { ScreenTitle(title) }
-        ComingSoonCard(placeholder, phase)
+        Icon(icon, contentDescription = null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (text != null) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
+        if (action != null) {
+            Spacer(Modifier.size(8.dp))
+            action()
+        }
     }
 }
 
-/** Placeholder for a part of a screen that a later phase fills in. */
+/** A small uppercase label above a card's content. */
 @Composable
-fun ComingSoonCard(text: String, phase: String, modifier: Modifier = Modifier) {
-    RchCard(modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.coming_soon).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 1.sp,
+fun CardLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(),
+        modifier = modifier,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        letterSpacing = 1.sp,
+    )
+}
+
+/** A thin progress bar in [color]. */
+@Composable
+fun ProgressLine(progress: Float, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(3.dp)),
+    ) {
+        if (progress > 0f) {
+            Box(
+                Modifier
+                    .fillMaxWidth(progress.coerceIn(0.02f, 1f))
+                    .height(6.dp)
+                    .background(color, RoundedCornerShape(3.dp)),
             )
-            Text(text, style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.size(2.dp))
-            Text(phase, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 4 (uvoz) je napisana i proverena na telefonu bez upisa u nalog. Za kraj faze treba tvoja Strava arhiva (uvoz cele arhive, pa ponovni uvoz bez duplikata). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
+> **Trenutno:** Faze 5 (statistika) i 6 (rekordi i medalje) su napisane i proverene na emulatoru sa demo podacima; radi se Faza 7 (deljenje slikom). Za kraj faza 4, 5 i 6 treba tvoja Strava arhiva (uvoz, pa provera brojki i medalja). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -11,8 +11,8 @@
 | 2 | Snimanje aktivnosti | ⏳ |
 | 3 | Aktivnosti, detalji, pretraga i sinhronizacija | ✅ 16. 12. 2026 |
 | 4 | Uvoz (Strava arhiva, GPX/TCX/FIT) | ⏳ |
-| 5 | Statistika | ⏳ |
-| 6 | Rekordi i medalje | ⏳ |
+| 5 | Statistika | ⏳ napisano, čeka tvoju istoriju |
+| 6 | Rekordi i medalje | ⏳ napisano, čeka tvoju istoriju |
 | 7 | Deljenje slikom | ⏳ |
 | 8 | Objava | ⏳ |
 
@@ -106,19 +106,26 @@
 
 ## Faza 5: Statistika
 
-- [ ] Periodi (nedelja, mesec, godina, sve) i filter po sportu
-- [ ] Zbirovi, poređenje sa prethodnim periodom
-- [ ] Grafikoni: distanca po periodima, udeo sportova, kalendar aktivnih dana
+- [x] Periodi (nedelja, mesec, godina, sve) i filter po sportu, strelice za prethodni i sledeći period
+- [x] Zbirovi, poređenje sa istim delom prethodnog perioda („▲ 12 % u odnosu na isti period prošlog meseca“)
+- [x] Grafikoni: distanca po danima, mesecima ili godinama (po sportovima, dodir pokazuje vrednost), udeo sportova, aktivni dani (nedelja, kalendar meseca, mapa godine)
+- [x] Početna: ova nedelja, poslednja aktivnost sa mini mapom, izazov meseca, sledeća medalja
+- [x] JVM testovi: granice nedelje i meseca, vremenske zone, poređenje, filter po sportu (8 testova)
+- [x] Provera na emulatoru sa demo podacima: debug ekran `PreviewActivity` (samo u debug build-u) prikazuje Početnu, Statistiku i Medalje sa izmišljenom istorijom od oko 20 meseci, bez prijave. Pokretanje: `adb shell am start -S -n app.rch/.debug.PreviewActivity --es screen stats` (`home`, `stats`, `medals`, `celebrate`; opciono `--es period YEAR`, `--es light true`, `--es sport run`). Isti ekran služi za snimke za Play.
+- [ ] Provera sa tvojom uvezenom istorijom
 
 **Gotovo kad:** brojke za tvoju uvezenu istoriju se slažu sa Stravom (±1 %).
 
 ## Faza 6: Rekordi i medalje
 
-- [ ] Najbolji segmenti (klizni prozor) i lični rekordi po sportu
-- [ ] Medalje: rekordi, prvi put, nizovi, ukupno, mesečni izazovi
-- [ ] Ekran medalja: otključane i zaključane sa napretkom
-- [ ] Animacija otključavanja posle aktivnosti
-- [ ] JVM testovi: rekordi, nizovi preko granice meseca i godine, vremenske zone
+- [x] Najbolji segmenti (klizni prozor) i lični rekordi po sportu, sa istorijom obaranja
+- [x] Segmenti se računaju u pozadini i čuvaju samo na telefonu (tabela `efforts`); tragovi koji nisu na telefonu skidaju se samo preko Wi-Fi-ja
+- [x] Medalje: rekordi, prvi put, nizovi, ukupno, mesečni izazovi
+- [x] Ekran medalja: filteri, otključane i zaključane sa napretkom, detalji u donjem panelu
+- [x] Animacija otključavanja (samo za medalje iz poslednja 3 dana, ne posle uvoza cele istorije)
+- [x] JVM testovi: segmenti (7), rekordi, nizovi preko granice meseca i godine, vremenske zone (10)
+- [x] Provera na emulatoru sa demo podacima
+- [ ] Provera sa tvojom uvezenom istorijom i posle prve snimljene aktivnosti
 
 **Gotovo kad:** posle uvoza istorije medalje i rekordi imaju prave datume.
 

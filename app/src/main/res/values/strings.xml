@@ -17,17 +17,12 @@
     <string name="tab_medals">Medals</string>
 
     <!-- Placeholders until the phase that fills the screen (ROADMAP.md) -->
-    <string name="coming_soon">Coming soon</string>
-    <string name="coming_phase">Phase %1$d</string>
 
     <!-- Home -->
     <string name="home_week_title">This week</string>
     <string name="home_profile">Profile and settings</string>
-    <string name="home_placeholder">Your weekly summary, latest activity, monthly challenge and next medal will be here.</string>
 
     <!-- Activities, statistics, medals -->
-    <string name="stats_placeholder">Totals by week, month and year, charts and active days will be here.</string>
-    <string name="medals_placeholder">Personal records, streaks, total distance and monthly challenges will be here.</string>
 
     <!-- Sports -->
     <string name="sport_run">Running</string>
@@ -275,4 +270,146 @@
     <string name="import_type_workout">workout</string>
     <string name="import_type_yoga">yoga</string>
     <string name="import_type_ski">skiing</string>
+
+    <!-- Statistics and Home (Phase 5) -->
+    <string name="duration_hm">%1$d h %2$d min</string>
+    <string name="duration_m">%1$d min</string>
+    <string name="stats_period_week">Week</string>
+    <string name="stats_period_month">Month</string>
+    <string name="stats_period_year">Year</string>
+    <string name="stats_period_all">All</string>
+    <string name="stats_all_sports">All</string>
+    <string name="stats_all_time">All time</string>
+    <string name="stats_previous">Previous period</string>
+    <string name="stats_next">Next period</string>
+    <string name="stats_vs_same_week">vs. the same days last week</string>
+    <string name="stats_vs_same_month">vs. the same days last month</string>
+    <string name="stats_vs_same_year">vs. the same days last year</string>
+    <string name="stats_vs_week">vs. the week before</string>
+    <string name="stats_vs_month">vs. the month before</string>
+    <string name="stats_vs_year">vs. the year before</string>
+    <string name="stats_total_time">total time</string>
+    <string name="stats_ascent">ascent</string>
+    <string name="stats_longest">longest (%1$s, %2$s)</string>
+    <string name="stats_avg_pace">average pace</string>
+    <string name="stats_avg_speed">average speed</string>
+    <string name="stats_by_day">Distance by day</string>
+    <string name="stats_by_month">Distance by month</string>
+    <string name="stats_by_year">Distance by year</string>
+    <string name="stats_chart_description">Distance chart for the period, in kilometers</string>
+    <string name="stats_sports">Sports</string>
+    <string name="stats_active_days">Active days</string>
+    <string name="stats_year_description">Active days of the year, by week</string>
+    <string name="stats_empty_title">No statistics yet</string>
+    <string name="stats_empty_text">Totals, charts and active days appear once you record or import activities.</string>
+    <string name="stats_period_empty">No activities in this period.</string>
+    <string name="stats_share">Share statistics</string>
+    <string name="home_ascent">%1$s m climbed</string>
+    <string name="home_last_activity">Latest activity</string>
+    <string name="home_challenge">Challenge of the month</string>
+    <string name="home_next_medal">Next medal</string>
+    <string name="home_to_go">%1$s to go</string>
+    <string name="home_challenge_done">Done this month</string>
+    <string name="home_today">Today, %1$s</string>
+    <string name="home_yesterday">Yesterday, %1$s</string>
+    <string name="home_empty_title">Welcome to RCH</string>
+    <string name="home_empty_text">Tap Start to record a run, a ride or a hike, or bring your whole history over from Strava.</string>
+    <string name="home_week_chart">Distance by day this week</string>
+    <plurals name="stats_activities">
+        <item quantity="one">activity</item>
+        <item quantity="other">activities</item>
+    </plurals>
+    <plurals name="stats_active_of">
+        <item quantity="one">%1$d of %2$d day</item>
+        <item quantity="other">%1$d of %2$d days</item>
+    </plurals>
+    <plurals name="stats_active_total">
+        <item quantity="one">%d active day</item>
+        <item quantity="other">%d active days</item>
+    </plurals>
+    <plurals name="home_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+
+    <!-- Records and medals (Phase 6) -->
+    <string name="medals_earned">%1$d of %2$d earned</string>
+    <string name="medals_cat_all">All</string>
+    <string name="medals_cat_records">Records</string>
+    <string name="medals_cat_firsts">Firsts</string>
+    <string name="medals_cat_streaks">Streaks</string>
+    <string name="medals_cat_totals">Totals</string>
+    <string name="medals_cat_challenges">Challenges</string>
+    <string name="medals_records_sport">Records · %1$s</string>
+    <string name="medals_challenges_month">Challenges · %1$s</string>
+    <string name="medals_past_challenges">Earlier challenges</string>
+    <string name="medals_not_yet">not yet</string>
+    <string name="medals_locked">locked</string>
+    <string name="medals_earned_state">earned</string>
+    <string name="medals_empty_title">No medals yet</string>
+    <string name="medals_empty_text">Records and medals come from your activities. Record one, or import your history and get your old medals with their real dates.</string>
+    <string name="medal_first_run">First run</string>
+    <string name="medal_first_ride">First ride</string>
+    <string name="medal_first_hike">First hike</string>
+    <string name="medal_first_5k">First 5 km</string>
+    <string name="medal_first_10k">First 10 km</string>
+    <string name="medal_first_half">First half marathon</string>
+    <string name="medal_first_marathon">First marathon</string>
+    <string name="medal_first_ride_km">First %1$d km ride</string>
+    <string name="medal_first_ascent">First %1$s m climb</string>
+    <string name="medal_total_run">%1$s km of running</string>
+    <string name="medal_total_ride">%1$s km of cycling</string>
+    <string name="medal_total_hike">%1$s km of hiking</string>
+    <string name="medal_total_ascent">%1$s m climbed</string>
+    <string name="medal_everest">Everest</string>
+    <string name="medal_challenge_run50">50 km of running</string>
+    <string name="medal_challenge_ride200">200 km of cycling</string>
+    <string name="medal_challenge_hike3">3 hikes</string>
+    <string name="medal_challenge_days12">Active 12 days</string>
+    <string name="record_km">%1$s km</string>
+    <string name="record_half">Half marathon</string>
+    <string name="record_marathon">Marathon</string>
+    <string name="record_longest_run">Longest run</string>
+    <string name="record_longest_ride">Longest ride</string>
+    <string name="record_longest_hike">Longest hike</string>
+    <string name="record_most_ascent">Most climbing</string>
+    <string name="record_highest">Highest point</string>
+    <string name="medal_earned_on">Earned %1$s</string>
+    <string name="medal_history">History</string>
+    <string name="medal_open_activity">Open the activity</string>
+    <string name="medal_share">Share</string>
+    <string name="medal_new">New medal!</string>
+    <string name="medal_new_record">New record!</string>
+    <string name="medal_nice">Nice</string>
+    <string name="medal_record_how">The fastest stretch of this length inside any of your activities. Standing at a light counts, a pause does not.</string>
+    <string name="medal_challenge_how">A new challenge every month. When you meet it, it stays as that month\'s medal.</string>
+    <plurals name="medal_streak_days">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <plurals name="medal_streak_weeks">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
+    </plurals>
+    <plurals name="medals_measuring">
+        <item quantity="one">Records: %d activity is still being measured…</item>
+        <item quantity="other">Records: %d activities are still being measured…</item>
+    </plurals>
+    <plurals name="medal_days_unit">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="medal_weeks_unit">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="medal_count_unit">
+        <item quantity="one">%d activity</item>
+        <item quantity="other">%d activities</item>
+    </plurals>
+
+    <!-- Statistics and medals, more -->
+    <string name="stats_active_per_week">On average %1$s days a week since %2$s</string>
+    <string name="medals_show_all">Show all (%1$d)</string>
+    <string name="medals_show_less">Show fewer</string>
 </resources>

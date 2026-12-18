@@ -15,6 +15,7 @@ class FormatTest {
         assertEquals("5,99", Format.km(5999.9, sr))
         assertEquals("0,00", Format.km(0.0, sr))
         assertEquals("42,2", Format.kmShort(42_195.0, sr))
+        assertEquals("1.095,4", Format.kmShort(1_095_400.0, sr))
     }
 
     @Test

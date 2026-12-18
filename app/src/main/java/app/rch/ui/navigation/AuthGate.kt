@@ -56,6 +56,7 @@ fun AuthGate() {
             LaunchedEffect(a.userId) {
                 attempt { container.profile.ensureExists(a.userId, a.name) }
                 container.applicationScope.launch { container.activities.sync() }
+                container.records.start()
             }
             AppNavHost()
         }
