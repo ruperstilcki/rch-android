@@ -321,7 +321,7 @@ Engleski (`values/`), srpski ćirilica (`values-sr/`) i srpski latinica (`values
 
 ## 14. Privatnost i Play pravila
 
-- **Lokacija:** samo tokom snimanja. Foreground servis tipa `location` traži deklaraciju u Play Console-u (sa video snimkom funkcije).
+- **Lokacija:** samo tokom snimanja. Foreground servis tipa `location` traži deklaraciju u Play Console-u (sa video snimkom funkcije). Precizna lokacija (`ACCESS_FINE_LOCATION`) traži i posebnu deklaraciju (od decembra 2026, obavezna od 27. 1. 2027): slučaj „Live tracking“, jer snimanje treba GPS stalno, a dugme za lokaciju daje samo jedno očitavanje.
 - **Fitnes:** deklaracija za zdravstvene aplikacije u Play Console-u (Activity and fitness).
 - **Data safety:**
   - podaci: precizna lokacija, fitnes aktivnosti, e-mail i ime (Google prijava);

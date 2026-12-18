@@ -11,6 +11,7 @@ uputstvo je na srpskom. Firebase je već podešen po `SETUP.md` (Faza 1); ovde s
 | „Šta je novo“ za sledeće izdanje | `whatsnew/whatsnew-en-US` (najviše 500 znakova) |
 | Sajt sa pravnim stranicama | `site/` (politika privatnosti, uslovi, brisanje naloga) |
 | Automatsko slanje na Play | `../.github/workflows/play.yml` |
+| Upload ključ (pravi se jednom) | `make-upload-key.sh` |
 
 Ikonicu i banere pravi `java play/graphics/StoreArt.java play/listing` (iz korena projekta). Snimci ekrana su iz
 debug ekrana `PreviewActivity` sa izmišljenim podacima (emulator 1080×1920, `adb shell wm size 1080x1920`):
@@ -25,28 +26,20 @@ testiranje i produkcija.
 ## 1. Upload ključ
 
 Play traži da svaki AAB bude potpisan istim upload ključem. Pravi se jednom, u korenu projekta (fajlovi nisu u
-git-u):
+git-u). Skripta pita lozinku dva puta (ne vidi se dok kucaš), pa pravi `upload-keystore.jks` i
+`keystore.properties` i ispiše SHA-1 i SHA-256:
 
 ```bash
-cd ~/Projects/AndroidStudioProjects/RCH
-export JAVA_HOME=/snap/android-studio/current/jbr
-$JAVA_HOME/bin/keytool -genkeypair -v -keystore upload-keystore.jks -alias upload \
-  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Aleksandar Djordjevic, C=RS"
+~/Projects/AndroidStudioProjects/RCH/play/make-upload-key.sh
 ```
 
-Lozinku smisli i čuvaj u password manager-u. Pa `keystore.properties` pored njega:
-
-```properties
-storeFile=upload-keystore.jks
-storePassword=...
-keyAlias=upload
-keyPassword=...
-```
+Lozinku smisli sam i odmah je sačuvaj u password manager-u. Ako neki od ta dva fajla već postoji, skripta ništa ne
+menja.
 
 **Napravi rezervnu kopiju oba fajla** (USB i password manager). Ako se izgube, upload ključ može da se resetuje preko
 Play podrške, ali to traje danima.
 
-SHA-1 i SHA-256 otisci (trebaju u koraku 3; debug je ključ ovog računara):
+SHA-1 i SHA-256 otisci kasnije (trebaju u koraku 3; debug je ključ ovog računara):
 
 ```bash
 $JAVA_HOME/bin/keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep -E "SHA1|SHA256"
@@ -96,7 +89,7 @@ Aplikacija otvara iste stranice (ekran za prijavu i Podešavanja; `legal.baseUrl
    Feature graphic `featureGraphic.png`, Phone screenshots `phoneScreenshots/1_en-US.png` … `6_en-US.png` tim
    redom). Srpski: **Add translations → Serbian (sr)**, tekstovi iz `listing/sr/`, pa u prevodu zameni baner i snimke
    onima iz `listing/sr/images/`.
-4. **App content**:
+4. **App content** (**Monitor and improve → Policy and programs → App content**):
    - **Privacy policy**: `https://ruperstilcki.github.io/rch-android/play/site/privacy-policy.html`
    - **App access**: All or some functionality is restricted → **+ Add new instructions**. Nalog za recenzente
      `ruperstilcki.review@gmail.com` (isti za sve aplikacije, bez 2-Step Verification), adresa i lozinka, uz uputstvo:
@@ -111,17 +104,30 @@ Aplikacija otvara iste stranice (ekran za prijavu i Podešavanja; `legal.baseUrl
      aplikacije).
    - **Target audience**: **16–17** i **18 and over** (politika kaže da RCH nije za mlađe od 16).
    - **News apps**: No. **Government apps**: No. **Financial features**: None.
-   - **Health apps**: izaberi **Activity and fitness** (praćenje treninga i aktivnosti). RCH nije medicinska
-     aplikacija i ne koristi Health Connect.
+   - **Health apps** → Start: izaberi **Activity and Fitness** („Apps that monitor and record physical activities,
+     exercise routines, and workouts“). Formular je obavezan za sve aplikacije, i na zatvorenom testiranju. RCH ne
+     koristi Health Connect.
+   - **Precise location** (`ACCESS_FINE_LOCATION`, nova deklaracija od decembra 2026, obavezna od 27. 1. 2027):
+     - „Which user-facing features…“: **Live tracking** (Google-ov primer je baš „Tracking a runner's progress“).
+     - „Explain why ACCESS_COARSE_LOCATION or LocationButton is not sufficient…“: „RCH records the route, distance,
+       pace and climb of a run, ride or hike that the user starts. This needs a GPS fix every 1–3 seconds for the
+       whole workout; approximate location (about 2 km) cannot measure distance or draw the route, and the one-time
+       location button cannot give continuous updates. Location is used only while a recording is running, and
+       never for ads or analytics.“
    - **Advertising ID**: No (nijedna biblioteka ne dodaje `AD_ID`, provereno u spojenom manifestu).
-   - **Foreground service permissions** (dve vrste, za obe treba kratak video, npr. YouTube „Unlisted“ ili Google
-     Drive link sa pristupom „Anyone with the link“):
-     - **Location** (`TrackingService`): korisnik sam pokreće snimanje aktivnosti; GPS radi dok traje snimanje, i sa
-       ugašenim ekranom, uz obaveštenje koje stoji celo vreme; prestaje kad korisnik završi aktivnost. Video: Start →
-       izbor sporta → dozvola za lokaciju → snimanje teče → zaključan ekran i obaveštenje → povratak → Završi.
-     - **Data sync** (WorkManager, uvoz): korisnik sam bira Strava arhivu ili GPX/TCX/FIT fajlove; uvoz može da traje
-       minutima, pa radi u pozadini uz obaveštenje sa napretkom i završava se sam. Video: Podešavanja → Uvoz → izbor
-       fajla → obaveštenje sa napretkom → gotovo.
+   - **Foreground service permissions**: za svaku vrstu Play traži opis funkcije, šta se desi korisniku ako se
+     zadatak odloži ili prekine, link ka videu (npr. YouTube „Unlisted“ ili Google Drive „Anyone with the link“) koji
+     pokazuje kako korisnik pokreće funkciju, i slučaj upotrebe sa liste (ili upisan ručno ako ga nema):
+     - **Location** (`TrackingService`). Na listi nema snimanja treninga; najbliže je **Background Location Updates:
+       Navigation** (Google-ov primer „ride tracking“), a može i ručno: „Workout recording started by the user“.
+       Opis: korisnik sam pokreće snimanje; GPS radi dok traje snimanje, i sa ugašenim ekranom, uz obaveštenje koje
+       stoji celo vreme; prestaje kad korisnik završi aktivnost. Ako se prekine, ruta i distanca imaju rupu.
+       Video: Start → izbor sporta → dozvola za lokaciju → snimanje teče → zaključan ekran i obaveštenje → povratak →
+       Završi.
+     - **Data sync** (WorkManager, uvoz): **Local processing: Import or export**. Opis: korisnik sam bira Strava
+       arhivu ili GPX/TCX/FIT fajlove; uvoz traje i po nekoliko minuta, pa radi uz obaveštenje sa napretkom i
+       završava se sam. Ako se prekine, uvoz ostaje nedovršen. Video: Podešavanja → Uvezi aktivnosti → izbor fajla →
+       obaveštenje sa napretkom → gotovo.
      Lokacija u pozadini (`ACCESS_BACKGROUND_LOCATION`) se ne koristi, pa posebna deklaracija za nju ne treba.
    - **Data safety** (Firebase-ova lista za Play: https://firebase.google.com/docs/android/play-data-disclosure,
      proveri za Authentication, Cloud Firestore i App Check pre slanja):
@@ -148,14 +154,15 @@ Aplikacija otvara iste stranice (ekran za prijavu i Podešavanja; `legal.baseUrl
 
 ## 5. Firebase posle prvog izdanja
 
-1. **Play potpis**: Play Console → **Protected with Play** → **Play Store protection** → Manage Play app signing →
-   **App signing key certificate**. Nove aplikacije imaju „quantum-ready“ potpis sa klasičnim i post-kvantnim (PQC)
-   ključem, plus klasični ključ za Android 16 i starije (u listi „Previous app signing keys“). Za **svaki** od njih
-   dodaj SHA-1 i SHA-256 u Firebase (**Project settings → Your apps → RCH → Add fingerprint**) i SHA-1 u API ključ
-   (korak 3.3). Bez ovoga prijava ne radi u verziji instaliranoj sa Play-a.
+1. **Play potpis**: Play Console → **Protected with Play** → **Play Store protection** → **Manage Play app
+   signing** → odeljak **App signing key**. Nove aplikacije same dobijaju „quantum-ready“ hibridni potpis, pa Google
+   potpisuje sa **tri** ključa: klasični ključ hibridnog potpisa, post-kvantni (ML-DSA-65) i poseban klasični ključ za
+   uređaje pre Android 17. Za **svaki** dodaj SHA-1 i SHA-256 u Firebase (**Project settings → Your apps → RCH → Add
+   fingerprint**) i SHA-1 u API ključ (korak 3.3). Bez ovoga prijava ne radi u verziji instaliranoj sa Play-a.
 2. **App Check** (aplikacija ga već šalje; dok nije uključeno „Enforce“, ništa se ne odbija):
    - Firebase → **App Check → Apps → RCH → Play Integrity → Register**: SHA-256 klasičnog Play ključa → Save.
-   - Play Console → **Test and release → App integrity → Play Integrity API → Link Cloud project** → `run-cycle-hike`.
+   - Play Console → **App integrity** (odeljak Release) → Play Integrity API → **Link Cloud project** →
+     `run-cycle-hike` (mora biti isti projekat kao u Firebase-u).
    - Debug verzije: pri pokretanju ispišu token u logcat (`DebugAppCheckProvider`); upiši ga u Firebase → App Check
      → Apps → RCH → ⋮ → **Manage debug tokens**, za svaki telefon i emulator na kome razvijaš.
    - Posle 1–2 nedelje testiranja: App Check → **APIs** → Cloud Firestore i Authentication. Kad su skoro svi zahtevi
