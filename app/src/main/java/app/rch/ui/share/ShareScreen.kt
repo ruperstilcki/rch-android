@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -59,6 +61,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rch.R
@@ -261,49 +264,54 @@ fun ShareContent(
                 .padding(padding)
                 .navigationBarsPadding(),
         ) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                SharePreview(image, format, transparent = template == ShareTemplate.ROUTE && card.hasRoute)
+            BoxWithConstraints(Modifier.weight(1f)) {
+                // The preview leaves room for the choices below it, so short screens need no scrolling.
+                val previewMax = (maxHeight - CONTROLS_HEIGHT).coerceAtLeast(PREVIEW_MIN)
+                val previewWidth = maxWidth - 36.dp
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 18.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    SharePreview(image, format, previewWidth, previewMax, transparent = template == ShareTemplate.ROUTE && card.hasRoute)
 
-                if (templates.size > 1) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        templates.forEach { t ->
-                            FilterChip(
-                                selected = template == t,
-                                onClick = { chosen = t },
-                                label = {
-                                    Text(
-                                        stringResource(
-                                            when (t) {
-                                                ShareTemplate.MAP -> R.string.share_template_map
-                                                ShareTemplate.ROUTE -> R.string.share_template_route
-                                                ShareTemplate.NUMBERS -> R.string.share_template_numbers
-                                            },
-                                        ),
-                                    )
-                                },
-                            )
+                    if (templates.size > 1) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            templates.forEach { t ->
+                                FilterChip(
+                                    selected = template == t,
+                                    onClick = { chosen = t },
+                                    label = {
+                                        Text(
+                                            stringResource(
+                                                when (t) {
+                                                    ShareTemplate.MAP -> R.string.share_template_map
+                                                    ShareTemplate.ROUTE -> R.string.share_template_route
+                                                    ShareTemplate.NUMBERS -> R.string.share_template_numbers
+                                                },
+                                            ),
+                                        )
+                                    },
+                                )
+                            }
                         }
                     }
-                }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ShareFormat.entries.forEachIndexed { i, f ->
-                        SegmentedButton(
-                            selected = format == f,
-                            onClick = { format = f },
-                            shape = SegmentedButtonDefaults.itemShape(i, ShareFormat.entries.size),
-                        ) {
-                            Text(stringResource(if (f == ShareFormat.STORY) R.string.share_format_story else R.string.share_format_square))
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        ShareFormat.entries.forEachIndexed { i, f ->
+                            SegmentedButton(
+                                selected = format == f,
+                                onClick = { format = f },
+                                shape = SegmentedButtonDefaults.itemShape(i, ShareFormat.entries.size),
+                            ) {
+                                Text(stringResource(if (f == ShareFormat.STORY) R.string.share_format_story else R.string.share_format_square))
+                            }
                         }
                     }
+                    Notes(card, template, privacyM, mapMissing = template == ShareTemplate.MAP && map != null && map?.bitmap == null)
                 }
-                Notes(card, template, privacyM, mapMissing = template == ShareTemplate.MAP && map != null && map?.bitmap == null)
             }
 
             Row(
@@ -355,17 +363,22 @@ fun ShareContent(
     }
 }
 
+/** Template chips, format buttons and notes under the preview, with their gaps. */
+private val CONTROLS_HEIGHT = 180.dp
+private val PREVIEW_MIN = 240.dp
+
 /** A map snapshot, or null when there was none to be had. */
 private class MapResult(val bitmap: Bitmap?)
 
 @Composable
-private fun SharePreview(image: Bitmap?, format: ShareFormat, transparent: Boolean) {
+private fun SharePreview(image: Bitmap?, format: ShareFormat, maxWidth: Dp, maxHeight: Dp, transparent: Boolean) {
     val shape = RoundedCornerShape(16.dp)
     val description = stringResource(R.string.share_preview_description)
+    val ratio = format.width.toFloat() / format.height
     Box(
         Modifier
-            .fillMaxWidth(if (format == ShareFormat.STORY) 0.62f else 0.86f)
-            .aspectRatio(format.width.toFloat() / format.height)
+            .width(minOf(maxWidth * (if (format == ShareFormat.STORY) 0.62f else 0.86f), maxHeight * ratio))
+            .aspectRatio(ratio)
             .clip(shape),
         contentAlignment = Alignment.Center,
     ) {

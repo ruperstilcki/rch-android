@@ -19,6 +19,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -97,6 +98,32 @@ private fun Preview(screen: String, startPeriod: StatsPeriod, startSport: Sport?
     var anchor by remember { mutableStateOf(today) }
     var tab by remember { mutableStateOf(screen) }
 
+    if (tab == "recording") {
+        // A run in the city, 7.4 km in: numbers as they look mid-run.
+        val run = remember { demo.activities.first { it.sport == Sport.RUN.key && it.route != null && it.place == "Ada Ciganlija" } }
+        val points = remember { Polyline.decode(run.route!!) }
+        val part = remember { points.take((points.size * 0.53).toInt().coerceAtLeast(2)) }
+        val stats = remember {
+            app.rch.domain.RecordingStats(
+                distanceM = 7_420.0, elapsedMs = 2_356_000, activeMs = 2_331_000, movingMs = 2_295_000,
+                currentSpeed = 3.31, avgSpeed = 7_420.0 / 2_295.0, maxSpeed = 4.4,
+                ascentM = 64.0, altitudeM = 118.0, minAltM = 76.0, maxAltM = 131.0,
+                steps = 6_810, cadence = 172.0, avgCadence = 170.0,
+            )
+        }
+        androidx.compose.material3.Surface(Modifier.fillMaxSize()) { app.rch.ui.record.RecordingScreen(
+            state = app.rch.tracking.RecordingState.Active(
+                activityId = "demo", sport = Sport.RUN, startTime = System.currentTimeMillis() - 2_356_000,
+                stats = stats, route = listOf(part), position = part.last(), gps = app.rch.tracking.GpsSignal.GOOD,
+            ),
+            onPause = {}, onResume = {}, onFinish = {},
+        ) }
+        return
+    }
+    if (tab == "licenses") {
+        androidx.compose.material3.Surface(Modifier.fillMaxSize()) { app.rch.ui.common.LicensesDialog(onDismiss = {}) }
+        return
+    }
     if (tab == "share") {
         val locale = appLocale
         val card = when (share.of) {

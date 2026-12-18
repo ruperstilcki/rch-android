@@ -21,12 +21,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.BatteryAlert
+import androidx.compose.material.icons.outlined.Copyright
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -72,8 +75,11 @@ import app.rch.data.WeightInput
 import app.rch.data.attempt
 import app.rch.data.messageRes
 import app.rch.ui.common.Avatar
+import app.rch.ui.common.Legal
+import app.rch.ui.common.LicensesDialog
 import app.rch.ui.common.appContainer
 import app.rch.ui.common.formatKg
+import app.rch.ui.common.openLink
 import app.rch.ui.record.BatteryGuideDialog
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -141,6 +147,9 @@ fun SettingsScreen(onBack: () -> Unit, onImport: () -> Unit) {
             SettingRow(Icons.Outlined.DarkMode, stringResource(R.string.settings_theme), stringResource(theme.label)) {
                 dialog = Dialog.THEME
             }
+            SettingRow(Icons.Outlined.Description, stringResource(R.string.legal_terms), null) { context.openLink(Legal.terms) }
+            SettingRow(Icons.Outlined.PrivacyTip, stringResource(R.string.legal_privacy), null) { context.openLink(Legal.privacy) }
+            SettingRow(Icons.Outlined.Copyright, stringResource(R.string.legal_licenses), null) { dialog = Dialog.LICENSES }
             SettingRow(Icons.Outlined.Info, stringResource(R.string.settings_version), BuildConfig.VERSION_NAME, onClick = null)
 
             Section(R.string.settings_account)
@@ -158,6 +167,7 @@ fun SettingsScreen(onBack: () -> Unit, onImport: () -> Unit) {
     when (dialog) {
         Dialog.NONE -> Unit
         Dialog.BATTERY -> BatteryGuideDialog(onDismiss = { dialog = Dialog.NONE })
+        Dialog.LICENSES -> LicensesDialog(onDismiss = { dialog = Dialog.NONE })
         Dialog.LANGUAGE -> ChoiceDialog(
             title = stringResource(R.string.settings_language),
             options = AppLocale.choices,
@@ -224,7 +234,7 @@ fun SettingsScreen(onBack: () -> Unit, onImport: () -> Unit) {
     }
 }
 
-private enum class Dialog { NONE, LANGUAGE, THEME, ZONE, WEIGHT, BATTERY, SIGN_OUT, DELETE }
+private enum class Dialog { NONE, LANGUAGE, THEME, ZONE, WEIGHT, BATTERY, LICENSES, SIGN_OUT, DELETE }
 
 /** Saved on the phone at once; Firestore sends it to the server when it can. */
 /** Sign-out after checking that every activity reached the server (SPEC §11); warns if not. */

@@ -47,6 +47,7 @@ import app.rch.ui.common.RchLogo
 import app.rch.ui.common.appContainer
 import app.rch.ui.common.icon
 import app.rch.ui.common.label
+import app.rch.ui.common.legalNotice
 import app.rch.ui.theme.color
 import kotlinx.coroutines.launch
 
@@ -128,6 +129,14 @@ fun SignInScreen() {
             Spacer(Modifier.height(16.dp))
             Text(
                 stringResource(R.string.signin_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                legalNotice(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

@@ -1,0 +1,34 @@
+RCH snima trčanje, vožnju bicikla i planinarenje GPS-om telefona i od njih pravi statistiku, lične rekorde i medalje. Samo za tebe: bez pratilaca, lajkova i reklama.
+
+SNIMANJE
+• Velike, jasne brojke: vreme, distanca, tempo ili brzina, uspon
+• Auto-pauza za trčanje i bicikl, koraci i kadenca, visina sa barometra
+• Mapa rute uživo (OpenStreetMap)
+• Snima i sa ugašenim ekranom; ako telefon zaustavi aplikaciju, nastavljaš gde si stao
+
+ISTORIJA
+• Svaka aktivnost sa mapom, kilometrima i grafikonima visine i tempa
+• Pretraga po tekstu, sportu, periodu i distanci
+• Uvoz cele Strava arhive, ili GPX, TCX i FIT fajlova, sa starim medaljama na pravim datumima
+
+STATISTIKA
+• Nedelja, mesec, godina ili sve, za jedan sport ili sve
+• Poređenje sa istim delom prethodnog perioda
+• Grafikoni distance, udeo sportova i kalendar aktivnih dana
+
+REKORDI I MEDALJE
+• Najbrži 1 km, 5 km, 10 km, polumaraton i maraton, bilo gde unutar tvojih trčanja
+• Najbržih 10, 20, 40 i 100 km na biciklu, najduže aktivnosti i najveći usponi
+• Prvi put, nizovi dana i nedelja, ukupna distanca i četiri izazova svakog meseca
+
+DELJENJE SLIKOM
+• Priča ili objava sa mapom, samo ruta kao nalepnica, ili samo brojke
+• I statistika i medalje
+• Početak i kraj rute se po podrazumevanju ne vide, da niko ne vidi gde živiš
+
+PRIVATNO
+• Tvoje aktivnosti vidiš samo ti
+• Čuvaju se na telefonu i na tvom nalogu, pa ih na novom telefonu dobijaš nazad
+• Bilo koju aktivnost, ili ceo nalog, brišeš kad hoćeš
+
+Srpski (latinica i ćirilica) i engleski. Prijava Google nalogom.

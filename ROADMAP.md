@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faze 5 (statistika) i 6 (rekordi i medalje) su napisane i proverene na emulatoru sa demo podacima; Faza 7 (deljenje slikom) je napisana i proverena na emulatoru; radi se priprema Faze 8 (objava). Za kraj faza 4, 5 i 6 treba tvoja Strava arhiva (uvoz, pa provera brojki i medalja). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
+> **Trenutno:** Faze 5 (statistika) i 6 (rekordi i medalje) su napisane i proverene na emulatoru sa demo podacima; Faza 7 (deljenje slikom) je napisana i proverena na emulatoru; Faza 8 (objava) je pripremljena koliko može bez tebe: tekstovi i slike za prodavnicu, pravne stranice, App Check, workflow za Play i uputstvo `play/README.md` sa tvojim koracima. Za kraj faza 4, 5 i 6 treba tvoja Strava arhiva (uvoz, pa provera brojki i medalja). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -14,7 +14,7 @@
 | 5 | Statistika | ⏳ napisano, čeka tvoju istoriju |
 | 6 | Rekordi i medalje | ⏳ napisano, čeka tvoju istoriju |
 | 7 | Deljenje slikom | ⏳ napisano, čeka test na telefonu |
-| 8 | Objava | ⏳ |
+| 8 | Objava | ⏳ pripremljeno, čeka tvoje korake (`play/README.md`) |
 
 ---
 
@@ -144,13 +144,17 @@
 
 ## Faza 8: Objava
 
-- [ ] Play listing (EN i SR), snimci ekrana, ikonica, feature grafika
-- [ ] Pravne stranice: privatnost, uslovi, brisanje naloga (GitHub Pages)
-- [ ] Data safety, deklaracija za lokaciju u foreground servisu (video), deklaracija za fitnes
-- [ ] Firebase: SHA-1 upload ključa i Play potpisa za `app.rch`, App Check (Play Integrity)
+- [x] Play listing (EN i SR): tekstovi, ikonica, baner (`play/graphics/StoreArt.java`), 6 snimaka ekrana po jeziku
+- [x] Pravne stranice: privatnost, uslovi, brisanje naloga (`play/site/`, EN i SR); linkovi na ekranu za prijavu i u Podešavanjima, uz licence otvorenog koda
+- [ ] GitHub Pages za `main` (README korak 2)
+- [ ] Upload ključ i `keystore.properties` (README korak 1)
+- [ ] Data safety, deklaracije za foreground servise `location` i `dataSync` (video), deklaracija za zdravstvene aplikacije (odgovori su u README koraku 4)
+- [x] App Check u aplikaciji (Play Integrity, debug token u debug verziji)
+- [ ] Firebase: SHA-1/SHA-256 upload ključa i Play potpisa za `app.rch`, registracija Play Integrity-ja, pa „Enforce“ posle testiranja
 - [ ] Firebase: e-adresa za podršku (vidi se na Google ekranu za prijavu) prebaciti sa ličnog Gmail-a na ruperstilcki90@gmail.com: dodati taj nalog kao vlasnika projekta, pa ga izabrati u Project settings → Support email
 - [ ] Google Cloud: „Android key (auto created by Firebase)“ ograničiti na Android aplikaciju `app.rch` sa SHA-1 svih ključeva
-- [ ] CI: svaki push na `main` šalje build na zatvoreno testiranje (kao ostali projekti)
+- [x] CI: `.github/workflows/play.yml`, svaki push na `main` šalje build na zatvoreno testiranje (kao ostali projekti)
+- [ ] CI tajne i Play service account (README korak 6)
 - [ ] Zatvoreno testiranje (ako Play nalog to traži: 12 testera tokom 14 dana), pa produkcija
 
 ## Kasnije (TODO)

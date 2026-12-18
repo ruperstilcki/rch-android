@@ -42,7 +42,7 @@ Sa iste stranice (**Project settings → General**) prepiši:
 Ako se Web API Key ne vidi, preuzmi `google-services.json` sa te stranice i uzmi vrednost `api_key` → `current_key`.
 Sam fajl ne stavljaj u projekat.
 
-SHA-1 upload ključa i Play potpisa dodaju se u istu Android aplikaciju u Fazi 8 (objava). Bez njih prijava radi
+SHA-1 upload ključa i Play potpisa dodaju se u istu Android aplikaciju u Fazi 8 (objava, `play/README.md`). Bez njih prijava radi
 samo u debug verziji.
 
 ## 4. `local.properties`

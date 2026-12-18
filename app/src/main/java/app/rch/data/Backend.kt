@@ -7,6 +7,7 @@ import app.rch.R
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseOptions
+import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.firestore.FirebaseFirestoreException
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -23,7 +24,7 @@ object Backend {
     /** Once, from RchApp.onCreate, before anything touches Firebase. */
     fun init(context: Context) {
         if (!isConfigured || FirebaseApp.getApps(context).isNotEmpty()) return
-        FirebaseApp.initializeApp(
+        val app = FirebaseApp.initializeApp(
             context,
             FirebaseOptions.Builder()
                 .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
@@ -31,6 +32,9 @@ object Backend {
                 .setApiKey(BuildConfig.FIREBASE_API_KEY)
                 .build(),
         )
+        // App Check proves requests come from this app (Play Integrity) or a registered debug build.
+        // Firestore and Auth only refuse requests without it once enforcement is on in the console.
+        FirebaseAppCheck.getInstance(app).installAppCheckProviderFactory(appCheckFactory())
     }
 }
 

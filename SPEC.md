@@ -95,6 +95,8 @@ Samo Google nalog: Credential Manager vraća Google ID token, a Firebase Auth (`
 - Prijava je obavezna pri prvom pokretanju. Posle toga aplikacija radi i bez interneta.
 - Pri odjavi se brišu lokalni podaci (posle provere da je sve poslato na server).
 - Brisanje naloga: Google još jednom potvrdi nalog (Firebase to traži pre brisanja), aplikacija obriše sve pod `users/{uid}` u Firestore-u, pa Firebase korisnika, pa lokalni keš.
+- App Check: release verzija se dokazuje Play Integrity-jem, debug verzija debug tokenom (upisuje se u Firebase konzolu). Firestore i Auth odbijaju zahteve bez njega tek kad se u konzoli uključi „Enforce“ (`play/README.md`, korak 5).
+- Ekran za prijavu kaže da se nastavkom prihvataju uslovi korišćenja i politika privatnosti (linkovi). Iste stranice, i licence otvorenog koda, su u Podešavanjima.
 
 ## 5. Sportovi i merenja
 
@@ -293,7 +295,7 @@ Cloud Firestore; sve čita i piše samo vlasnik.
 - Pravila u `firebase/firestore.rules`: svako čita i piše samo pod `users/{svoj uid}`, a sve ostalo je zabranjeno. Pravila proveravaju i polja i granice (težina 20–300 kg, privatna zona), a vremena dolaze sa servera.
 - Testovi pravila (`firebase/tests/`) rade na lokalnom Firestore emulatoru.
 - Brisanje naloga briše sve pod `users/{uid}`, pa korisnika (§4.4).
-- Pre objave: App Check, da tuđe aplikacije ne troše kvote projekta.
+- App Check (§4.4), da tuđe aplikacije ne troše kvote projekta.
 
 ## 12. Izgled
 
@@ -320,11 +322,14 @@ Engleski (`values/`), srpski ćirilica (`values-sr/`) i srpski latinica (`values
 ## 14. Privatnost i Play pravila
 
 - **Lokacija:** samo tokom snimanja. Foreground servis tipa `location` traži deklaraciju u Play Console-u (sa video snimkom funkcije).
-- **Fitnes:** deklaracija za zdravstvene i fitnes aplikacije u Play Console-u.
+- **Fitnes:** deklaracija za zdravstvene aplikacije u Play Console-u (Activity and fitness).
 - **Data safety:**
   - podaci: precizna lokacija, fitnes aktivnosti, e-mail i ime (Google prijava);
   - ništa se ne deli i ne prodaje, šifrovano je u prenosu, briše se na zahtev.
 - **Nalog:** brisanje u aplikaciji i preko web stranice.
+- **Pravne stranice:** `play/site/` (politika privatnosti, uslovi korišćenja, brisanje naloga, na engleskom i srpskom), na GitHub Pages: `https://ruperstilcki.github.io/rch-android/play/site/`. Aplikacija ih otvara sa `legal.baseUrl` (podrazumevano ta adresa).
+- **Starost:** RCH nije za mlađe od 16 godina (politika privatnosti, Target audience u Play Console-u).
+- **Uvoz:** foreground servis tipa `dataSync` (WorkManager) takođe traži deklaraciju sa video snimkom.
 - **Deljenje:** početak i kraj rute su po podrazumevanju sakriveni (§9).
 - **Backup:** Android backup je isključen, jer su podaci na serveru.
 
@@ -358,6 +363,7 @@ Sat i puls, glasovne informacije, traka bez GPS-a, planovi treninga, vođene akt
 | 12. 12. 2026 | Ćirilica se generiše pri build-u (Gradle zadatak), ne skriptom u `tools/`. Oswald je u aplikaciji kao jedan promenljivi font (OFL licenca ide uz aplikaciju). |
 | 16. 12. 2026 | Snimanje (Faza 2): proračun u čistom Kotlinu (`RecordingEngine`) sa JVM testovima; servis samo drži obaveštenje i wake lock. Mapa: OpenFreeMap `liberty` i `dark`. Ćirilične jedinice: км/ч, ккал. |
 | 17. 12. 2026 | Uvoz (Faza 4): sopstveni FIT čitač umesto Garmin FIT SDK-a (bez nove zavisnosti; čita samo poruke record, event, session, sport i activity). Uvezene tačke idu kroz `RecordingEngine`, sa istim ublažavanjem kao snimanje (izmereno na šumnim tragovima telefona i retkim tragovima sata). Pravi fajlovi korisnika se ne stavljaju u javni repo: testovi koriste sintetičke fajlove, a pravi idu u `private-tracks/` (git ga ignoriše). |
+| 18. 12. 2026 | Objava (Faza 8): isti put kao ostali projekti (GitHub Pages za pravne stranice, workflow koji svaki push na `main` šalje na zatvoreno testiranje, `versionCode` = broj commit-a). App Check sa Play Integrity-jem je u kodu od početka, a „Enforce“ se uključuje posle testiranja. Snimci ekrana za prodavnicu su iz debug ekrana sa izmišljenim podacima, da se ne vide prave rute. |
 | 18. 12. 2026 | Deljenje (Faza 7): slika se crta android.graphics Canvas-om (radi van glavne niti, bez prozora), po dizajnu „Share“. Mapa je snimak MapLibre `MapSnapshotter`-a sa rutom kao slojem mape. Privatna zona briše tačke u krugu oko početka i kraja, bez interpolacije do ivice kruga. |
 | 18. 12. 2026 | Statistika i medalje (Faze 5 i 6): sve se računa na telefonu. Najbolji segmenti se čuvaju samo lokalno (tabela `efforts`), jer bi novo polje u Firestore-u tražilo izmenu i objavu pravila, a segmenti se mogu ponovo izračunati iz traga. Vreme segmenta je „vreme trke“ (bez ručnih pauza, sa stajanjem). Tragovi za segmente na novom telefonu skidaju se samo preko Wi-Fi-ja. |
 | 16. 12. 2026 | Sinhronizacija (Faza 3): aktivnost ima dva vremena, `editedAt` sa telefona za rešavanje konflikta i `updatedAt` sa servera za povlačenje, pa netačan sat telefona ne preskače izmene. Trag je u delovima `tracks/{id}_{deo}`. Mini mape u listi se crtaju bez pločica, iz rute. Pretraga ne razlikuje ćirilicu, latinicu ni kvačice. Odjava briše lokalnu bazu. |

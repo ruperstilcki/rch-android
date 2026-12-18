@@ -59,6 +59,8 @@ android {
         buildConfigField("String", "FIREBASE_API_KEY", "\"${config("firebase.apiKey", "FIREBASE_API_KEY")}\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${config("google.webClientId", "GOOGLE_WEB_CLIENT_ID")}\"")
         buildConfigField("String", "MAP_STYLE_URL", "\"${config("map.styleUrl", "MAP_STYLE_URL")}\"")
+        // Privacy policy, terms and account deletion (play/site, served by GitHub Pages).
+        buildConfigField("String", "LEGAL_BASE_URL", "\"${config("legal.baseUrl", "LEGAL_BASE_URL").ifEmpty { "https://ruperstilcki.github.io/rch-android/play/site" }}\"")
     }
 
     androidResources {
@@ -222,6 +224,9 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    // App Check (SPEC §4.4): Play Integrity in release builds, a debug token in debug builds.
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.credentials)
     implementation(libs.credentials.play)

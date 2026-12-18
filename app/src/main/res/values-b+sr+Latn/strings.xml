@@ -454,4 +454,14 @@
         <item quantity="few">Aktivnosti</item>
         <item quantity="other">Aktivnosti</item>
     </plurals>
+
+    <!-- Legal and licenses (Phase 8) -->
+    <string name="legal_terms">Uslovi korišćenja</string>
+    <string name="legal_privacy">Politika privatnosti</string>
+    <string name="legal_licenses">Licence otvorenog koda</string>
+    <string name="legal_licenses_text">RCH je napravljen uz ove slobodne projekte. Dodirni neki da pročitaš licencu.</string>
+    <string name="legal_open_failed">Nijedna aplikacija na telefonu ne može da otvori link</string>
+    <string name="signin_legal">Nastavkom prihvataš %1$s i %2$s.</string>
+    <string name="signin_legal_terms">uslove korišćenja</string>
+    <string name="signin_legal_privacy">politiku privatnosti</string>
 </resources>

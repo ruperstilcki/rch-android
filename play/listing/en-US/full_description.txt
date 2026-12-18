@@ -1,0 +1,34 @@
+RCH records your runs, bike rides and hikes with your phone's GPS, and turns them into statistics, personal records and medals. It is just for you: no followers, no likes, no ads.
+
+RECORD
+• Big, clear numbers: time, distance, pace or speed, climb
+• Auto-pause for running and cycling, steps and cadence, barometer altitude
+• Live map of your route (OpenStreetMap)
+• Keeps recording with the screen off; if the phone stops the app, you continue where you left off
+
+YOUR HISTORY
+• Every activity with its map, splits, and elevation and pace charts
+• Search by text, sport, period and distance
+• Import your whole Strava archive, or GPX, TCX and FIT files, with your old medals on their real dates
+
+STATISTICS
+• Week, month, year or all time, for one sport or all
+• Compare with the same part of the last period
+• Distance charts, sport shares and a calendar of active days
+
+RECORDS AND MEDALS
+• Fastest 1 km, 5 km, 10 km, half and full marathon, found anywhere inside your runs
+• Fastest 10, 20, 40 and 100 km on the bike, longest activities and biggest climbs
+• Firsts, day and week streaks, distance totals and four challenges every month
+
+SHARE AS AN IMAGE
+• A story or a post with the map, the route alone as a sticker, or just the numbers
+• Statistics and medals too
+• The start and end of the route are hidden by default, so nobody sees where you live
+
+PRIVATE
+• Your activities are visible only to you
+• Kept on your phone and in your account, so a new phone gets them back
+• Delete any activity, or your whole account, at any time
+
+English and Serbian (Latin and Cyrillic). Sign in with your Google account.

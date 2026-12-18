@@ -443,4 +443,14 @@
         <item quantity="one">Activity</item>
         <item quantity="other">Activities</item>
     </plurals>
+
+    <!-- Legal and licenses (Phase 8) -->
+    <string name="legal_terms">Terms of use</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_licenses">Open-source licenses</string>
+    <string name="legal_licenses_text">RCH is made with these free projects. Tap one to read its license.</string>
+    <string name="legal_open_failed">No app on this phone can open the link</string>
+    <string name="signin_legal">By continuing, you accept the %1$s and the %2$s.</string>
+    <string name="signin_legal_terms">terms of use</string>
+    <string name="signin_legal_privacy">privacy policy</string>
 </resources>
