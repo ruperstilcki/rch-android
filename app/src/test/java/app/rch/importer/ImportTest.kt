@@ -79,6 +79,53 @@ class ImportTest {
     }
 
     @Test
+    fun `the maker's distance and moving time win, and the splits follow`() {
+        val file = read(TrackFixtures.gpx(listOf(run().samples)).toByteArray())
+        val measured = ImportBuilder.fromTrack(file, Sport.RUN, meta(), 0)!!.activity
+        val a = ImportBuilder.fromTrack(file, Sport.RUN, meta().copy(distanceM = 2_000.0, movingMs = 580_000), 0)!!.activity
+        assertEquals(2_000.0, a.distanceM, 0.0)
+        assertEquals(580_000L, a.movingMs)
+        assertEquals(2_000.0 / 580, a.avgSpeed!!, 1e-9)
+        assertTrue(a.activeMs >= a.movingMs)
+        assertEquals(measured.elapsedMs, a.elapsedMs)
+        assertEquals(listOf(1000.0, 1000.0), a.splits.map { it.distanceM })
+        assertEquals(580_000.0, a.splits.sumOf { it.movingMs }.toDouble(), 2.0)
+        assertEquals(measured.ascentM, a.splits.sumOf { it.ascentM }, 1.0)
+        // Steady pace: the stretched splits stay about even.
+        assertEquals(a.splits[0].movingMs.toDouble(), a.splits[1].movingMs.toDouble(), 20_000.0)
+    }
+
+    @Test
+    fun `implausible maker totals are ignored`() {
+        val file = read(TrackFixtures.gpx(listOf(run().samples)).toByteArray())
+        val measured = ImportBuilder.fromTrack(file, Sport.RUN, meta(), 0)!!.activity
+        // Ten times the distance, a tenth of the time: about something else, so the points count.
+        val a = ImportBuilder.fromTrack(file, Sport.RUN, meta().copy(distanceM = 18_000.0, movingMs = 60_000), 0)!!.activity
+        assertEquals(measured.distanceM, a.distanceM, 0.0)
+        assertEquals(measured.movingMs, a.movingMs)
+        assertEquals(measured.splits, a.splits)
+        // A moving time longer than the whole activity is cut to it.
+        val b = ImportBuilder.fromTrack(file, Sport.RUN, meta().copy(movingMs = measured.elapsedMs + 30_000), 0)!!.activity
+        assertEquals(measured.elapsedMs, b.movingMs)
+    }
+
+    @Test
+    fun `stretched splits keep a short last split and drop a tiny one`() {
+        val splits = listOf(
+            app.rch.domain.Split(1, 1000.0, 300_000, 5.0),
+            app.rch.domain.Split(2, 1000.0, 330_000, 0.0),
+            app.rch.domain.Split(3, 500.0, 150_000, 2.0),
+        )
+        val longer = ImportBuilder.stretchSplits(splits, 1.2, 1.0, 1000)
+        assertEquals(listOf(1000.0, 1000.0, 1000.0), longer.map { Math.round(it.distanceM * 1000) / 1000.0 })
+        assertEquals(780_000L, longer.sumOf { it.movingMs })
+        assertEquals(7.0, longer.sumOf { it.ascentM }, 1e-9)
+        val shorter = ImportBuilder.stretchSplits(splits, 0.8, 1.0, 1000)
+        assertEquals(listOf(1000.0, 1000.0), shorter.map { Math.round(it.distanceM * 1000) / 1000.0 })
+        assertEquals(780_000L, shorter.sumOf { it.movingMs })
+    }
+
+    @Test
     fun `TCX with tracks, speed and notes`() {
         val sim = TrackSimulator(positionNoiseM = 1.0)
         sim.move(300, 8.0)
@@ -235,7 +282,8 @@ class ImportTest {
         assertEquals(ActivityEntity.SOURCE_STRAVA, morning.activity.source)
         assertEquals("1", morning.activity.sourceId)
         assertEquals(600, morning.points.size)
-        assertEquals(1800.0, morning.activity.distanceM, 40.0)
+        // Strava's own distance from the CSV, not the one measured from the points.
+        assertEquals(1800.0, morning.activity.distanceM, 0.0)
         val ride = byTitle.getValue("Long Ride")
         assertEquals("ride", ride.activity.sport)
         assertEquals(7200.0, ride.activity.distanceM, 150.0)

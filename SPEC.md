@@ -244,6 +244,7 @@ Korisnik je dobija ovako: Strava sajt → Settings → My Account → „Downloa
   - ZIP se čita dva puta: prvo samo `activities.csv` (može da bude bilo gde u arhivi), pa fajlovi koje CSV navodi;
   - kolone se traže po imenu. Strava neke ponavlja: od dve „Distance“ druga je u metrima, a jedina je u kilometrima;
   - tačke iz fajla prolaze kroz isti `RecordingEngine` kao snimanje, pa se distanca, vreme u pokretu, uspon i splitovi računaju isto. Segment u fajlu je ručna pauza, a praznina od 10 s ili više uz brzinu ispod praga kretanja je stajanje;
+  - distanca i vreme u pokretu iz CSV-a imaju prednost nad izmerenim iz tačaka, da se brojevi poklapaju sa onim što je korisnik video u Stravi (retke ili šumne tačke posle izravnavanja daju kraću distancu, kod NRC trčanja i do 18 %). Uzimaju se samo ako su između polovine i dvostrukog izmerenog, a vreme u pokretu najviše do ukupnog vremena. Splitovi se razvuku na tu distancu i vreme; grafikoni i najbolji rezultati već skaliraju tačke na distancu aktivnosti;
   - duplikat se proverava dva puta: po podacima iz CSV-a, pa po početku i distanci iz samog fajla. Aktivnosti uvezene u istom uvozu se računaju, pa ista vožnja sa sata i telefona ulazi jednom;
   - pre uvoza se povuče ono što je na serveru, da se vide i aktivnosti sa drugog telefona;
   - čuva se u grupama od 25, a šalje na server na kraju. Otkazan uvoz zadržava ono što je već sačuvano;
@@ -264,6 +265,8 @@ Sport se uzima iz fajla, a ako ga nema, aplikacija pita.
 ### 10.3 Nike Run Club
 
 Direktnog uvoza nema (NRC nema javni API ni izvoz fajlova). Put: NRC → Strava (alatka treće strane) → Strava arhiva → RCH.
+
+Drugi put, isproban 19.12.2026: posle prijave na nike.com (u običnom browseru) Nike-ov nezvanični API daje sva trčanja sa tačkama (`/plus/v3/activities/before_id/v3/*`, pa `/sport/v3/me/activity/{id}?metrics=ALL`). Skripta van aplikacije od toga pravi ZIP u obliku Strava arhive (`activities.csv` sa NRC distancom, vremenom i kalorijama, plus GPX po trčanju; ručne pauze su segmenti), koji RCH uvozi kao Strava arhivu. U aplikaciju to ne ulazi: API nije javan i menja se.
 
 ### 10.4 Izvoz
 

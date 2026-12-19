@@ -149,6 +149,8 @@ class StravaArchive(private val open: () -> InputStream) {
         zoneId = ctx.zoneId,
         calories = row.calories,
         weightKg = ctx.weightKg,
+        distanceM = row.distanceM,
+        movingMs = row.movingS?.let { Math.round(it * 1000) },
     )
 
     private fun baseName(path: String) = path.substringAfterLast('/').substringAfterLast('\\')
