@@ -93,7 +93,7 @@ Build bez Firebase vrednosti ne pada: aplikacija prikazuje ekran „Server nije 
 
 Samo Google nalog: Credential Manager vraća Google ID token, a Firebase Auth (`signInWithCredential`) pravi sesiju. Pri prvoj prijavi aplikacija pravi profil `users/{uid}` sa imenom sa Google naloga.
 - Prijava je obavezna pri prvom pokretanju. Posle toga aplikacija radi i bez interneta.
-- Pri odjavi se brišu lokalni podaci (posle provere da je sve poslato na server).
+- Pri odjavi se brišu lokalni podaci (posle provere da je sve poslato na server), kao i izveštaj poslednjeg uvoza i njegovo obaveštenje: izveštaj pripada nalogu koji je pokrenuo uvoz, pa ga drugi nalog ne vidi.
 - Brisanje naloga: Google još jednom potvrdi nalog (Firebase to traži pre brisanja), aplikacija obriše sve pod `users/{uid}` u Firestore-u, pa Firebase korisnika, pa lokalni keš.
 - App Check: release verzija se dokazuje Play Integrity-jem, debug verzija debug tokenom (upisuje se u Firebase konzolu). Firestore i Auth odbijaju zahteve bez njega tek kad se u konzoli uključi „Enforce“ (`play/README.md`, korak 5).
 - Ekran za prijavu kaže da se nastavkom prihvataju uslovi korišćenja i politika privatnosti (linkovi). Iste stranice, i licence otvorenog koda, su u Podešavanjima.

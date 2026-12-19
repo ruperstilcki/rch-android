@@ -30,7 +30,7 @@ class AppContainer(val application: Application) {
 
     val auth by lazy { AuthRepository(BuildConfig.GOOGLE_WEB_CLIENT_ID) }
     val profile by lazy { ProfileRepository(auth, applicationScope) }
-    val account by lazy { AccountService(auth, profile, databases) }
+    val account by lazy { AccountService(auth, profile, databases, imports) }
 
     /** Room databases, one per signed-in user. */
     val databases = LocalDatabases(application)

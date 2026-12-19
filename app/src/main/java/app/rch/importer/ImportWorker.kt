@@ -28,6 +28,7 @@ import app.rch.AppLocale
 import app.rch.MainActivity
 import app.rch.R
 import app.rch.RchApp
+import app.rch.data.Account
 import app.rch.data.AuthRepository
 import app.rch.domain.Sport
 import app.rch.ui.record.autoTitle
@@ -36,6 +37,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
@@ -169,7 +172,8 @@ class ImportWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 notifications.clearProgress()
             }
         }
-        notifications.finished(outcome)
+        // Another account signed in meanwhile: the report is not theirs.
+        if (container.auth.userId.let { it == null || it == uid }) notifications.finished(outcome)
         return Result.success(outcome.toData())
     }
 
@@ -268,14 +272,19 @@ class ImportWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
-/** Starts the import job and follows the latest one, whose report stays until it is closed. */
+/**
+ * Starts the import job and follows the latest one, whose report stays until it is closed. The
+ * report belongs to the account that started the import: another account never sees it.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ImportJobs(private val app: Application, private val auth: AuthRepository) {
     private val work get() = WorkManager.getInstance(app)
     private val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    private val latestId = MutableStateFlow(prefs.getString(KEY_LATEST, null)?.let { runCatching { UUID.fromString(it) }.getOrNull() })
+    private val latestJob = MutableStateFlow(readLatest())
 
-    val latest: Flow<WorkInfo?> = latestId.flatMapLatest { id -> if (id == null) flowOf(null) else work.getWorkInfoByIdFlow(id) }
+    val latest: Flow<WorkInfo?> = combine(latestJob, auth.account) { job, account ->
+        job?.takeIf { account is Account.SignedIn && it.owner == account.userId }?.id
+    }.distinctUntilChanged().flatMapLatest { id -> if (id == null) flowOf(null) else work.getWorkInfoByIdFlow(id) }
 
     /** The archive is read where it lies, so the job keeps the right to read it until it ends. */
     fun startStrava(uri: Uri) {
@@ -288,13 +297,22 @@ class ImportJobs(private val app: Application, private val auth: AuthRepository)
     }
 
     fun cancel() {
-        latestId.value?.let(work::cancelWorkById)
+        latestJob.value?.let { work.cancelWorkById(it.id) }
     }
 
     /** Closes the report of a finished import. */
     fun dismiss() {
-        latestId.value = null
-        prefs.edit { remove(KEY_LATEST) }
+        latestJob.value = null
+        prefs.edit { remove(KEY_LATEST).remove(KEY_OWNER) }
+    }
+
+    /**
+     * On sign-out and account deletion: the report and its notification belong to the account
+     * that leaves. An import still running stops by itself, as it can no longer save.
+     */
+    fun forget() {
+        dismiss()
+        ImportNotifications(app).clearResult()
     }
 
     private fun start(vararg input: Pair<String, String>) {
@@ -304,13 +322,22 @@ class ImportJobs(private val app: Application, private val auth: AuthRepository)
             .build()
         // One import at a time: a second one waits for the first, which is never cancelled for it.
         work.enqueueUniqueWork(UNIQUE, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
-        latestId.value = request.id
-        prefs.edit { putString(KEY_LATEST, request.id.toString()) }
+        latestJob.value = LatestJob(request.id, uid)
+        prefs.edit { putString(KEY_LATEST, request.id.toString()).putString(KEY_OWNER, uid) }
     }
+
+    /** A report saved before reports had an owner has none, so it no longer shows. */
+    private fun readLatest(): LatestJob? {
+        val id = prefs.getString(KEY_LATEST, null)?.let { runCatching { UUID.fromString(it) }.getOrNull() } ?: return null
+        return LatestJob(id, prefs.getString(KEY_OWNER, null))
+    }
+
+    private data class LatestJob(val id: UUID, val owner: String?)
 
     private companion object {
         const val PREFS = "import"
         const val KEY_LATEST = "latest"
+        const val KEY_OWNER = "owner"
         const val UNIQUE = "import"
     }
 }
@@ -336,6 +363,8 @@ class ImportNotifications(context: Context) {
 
     /** Without a foreground job the progress was an ordinary notification, which nothing else removes. */
     fun clearProgress() = NotificationManagerCompat.from(app).cancel(ID_PROGRESS)
+
+    fun clearResult() = NotificationManagerCompat.from(app).cancel(ID_RESULT)
 
     @SuppressLint("MissingPermission")
     fun finished(outcome: ImportOutcome) {
