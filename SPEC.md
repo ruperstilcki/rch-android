@@ -1,6 +1,6 @@
 # RCH: specifikacija
 
-> Verzija 0.1 · 11. 12. 2026 · status: specifikacija i predlog izgleda; kod još ne postoji
+> Verzija 0.1 · 11. 12. 2026 · usklađeno sa kodom 23. 12. 2026 · status: kod za faze 0–7 napisan (0.1.0), faza 8 (objava na Play-u) u toku
 > Redosled rada je u [ROADMAP.md](ROADMAP.md).
 
 ---
@@ -69,8 +69,9 @@ app/src/main/java/app/rch/
   domain/     računanje: distanca, splitovi, uspon, najbolji segmenti, rekordi, medalje, statistika
   importer/   Strava ZIP, GPX, TCX, FIT, mapiranje sportova, duplikati
   share/      pravljenje slike za deljenje
-  ui/         navigation, home, record, activity, history, stats, medals, profile, settings, import
-  util/       formatiranje (tempo, brzina, trajanje), jezik
+  ui/         navigation, auth, home, record, history (lista, detalji, pretraga), stats, medals, settings, importer, share, common, theme
+  util/       formatiranje (tempo, brzina, trajanje), pretraga teksta
+app/src/debug/  PreviewActivity i demo podaci (ekrani za snimke za Play), debug App Check
 app/src/test/  JVM testovi (računanje, parseri, medalje)
 play/          Play listing, pravne stranice, uputstvo za objavu
 ```
@@ -141,7 +142,7 @@ Za svaku aktivnost se meri:
   - Katanac zaključava dodir (džep); otključava se dugim držanjem.
   - Obaveštenje ima dugme Pauza/Nastavi.
   - Ako je aplikacija ugašena, pri sledećem otvaranju nudi se Nastavi snimanje, Završi i sačuvaj ili Odbaci. Vreme dok je bila ugašena računa se kao pauza.
-  - Aktivnosti se čuvaju u Room bazi po korisniku (`rch-<uid>.db`). Odjava je ne briše, brisanje naloga je briše.
+  - Aktivnosti se čuvaju u Room bazi po korisniku (`rch-<uid>.db`). Brisanje naloga je briše, a odjava takođe, posle provere da je sve poslato na server (§11).
 
 ## 6. Aktivnosti, detalji i pretraga
 

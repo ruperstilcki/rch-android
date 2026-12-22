@@ -6,7 +6,7 @@ Vrednosti idu u `local.properties` u korenu projekta, koji nije u git-u. Fajl `g
 ## 1. Firebase projekat
 
 1. https://console.firebase.google.com → **Create a project**:
-   - Name: `RCH`
+   - Name: `Run Cycle Hike` (ID projekta `run-cycle-hike`, ROADMAP Faza 1)
    - Gemini i Google Analytics: isključi, RCH ih ne koristi.
    - **Create project**, pa sačekaj da se napravi.
 2. Plan ostaje **Spark** (besplatan). Ne povezuj karticu (billing): RCH ne koristi ništa što traži Blaze plan.

@@ -3,18 +3,19 @@
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
 > **Trenutno:** Faze 5 (statistika) i 6 (rekordi i medalje) su napisane i proverene na emulatoru sa demo podacima; Faza 7 (deljenje slikom) je napisana i proverena na emulatoru; Faza 8 (objava) je pripremljena koliko može bez tebe: tekstovi i slike za prodavnicu, pravne stranice, App Check, workflow za Play i uputstvo `play/README.md` sa tvojim koracima. Za kraj faza 4, 5 i 6 treba tvoja Strava arhiva (uvoz, pa provera brojki i medalja). Iz Faze 2 ostaje test napolju (tabela u Fazi 2).
+> **Stanje 23. 12. 2026 (usklađeno sa kodom i GitHub-om):** GitHub Pages radi, upload ključ postoji, CI ima tajne za potpis i Firebase, `PLAY_TRACK=alpha` i `PLAY_RELEASE_STATUS=draft`; fali `PLAY_SERVICE_ACCOUNT_JSON`, pa CI pravi AAB, ali ga ne šalje na Play. Play API (23. 12.): na Closed testing – Alpha je ručno izdanje 12 (0.1.0) sa statusom „completed“. Koraci u Play Console-u, Firebase-u i Google Cloud-u se ne vide iz koda: stavke ispod sa „proveriti“ treba potvrditi.
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | ✅ 12. 12. 2026 |
 | 1 | Nalog i prijava | ✅ 16. 12. 2026 |
-| 2 | Snimanje aktivnosti | ⏳ |
+| 2 | Snimanje aktivnosti | 🔄 napisano, čeka test napolju |
 | 3 | Aktivnosti, detalji, pretraga i sinhronizacija | ✅ 16. 12. 2026 |
-| 4 | Uvoz (Strava arhiva, GPX/TCX/FIT) | ⏳ |
-| 5 | Statistika | ⏳ napisano, čeka tvoju istoriju |
-| 6 | Rekordi i medalje | ⏳ napisano, čeka tvoju istoriju |
-| 7 | Deljenje slikom | ⏳ napisano, čeka test na telefonu |
-| 8 | Objava | ⏳ pripremljeno, čeka tvoje korake (`play/README.md`) |
+| 4 | Uvoz (Strava arhiva, GPX/TCX/FIT) | 🔄 napisano, čeka proveru sa celom istorijom |
+| 5 | Statistika | 🔄 napisano, čeka tvoju istoriju |
+| 6 | Rekordi i medalje | 🔄 napisano, čeka tvoju istoriju |
+| 7 | Deljenje slikom | 🔄 napisano, čeka test na telefonu |
+| 8 | Objava | 🔄 u toku (`play/README.md`) |
 
 ---
 
@@ -100,6 +101,7 @@
 - [x] JVM testovi na sintetičkim fajlovima (GPX, TCX, FIT, ZIP u stilu Strave). Pravi fajlovi idu u `private-tracks/`, koji git ignoriše (repo je javan); `PrivateFilesTest` ih tada čita i proverava ponovni uvoz.
 - [x] Provera na telefonu bez upisa: ekran, ZIP koji nije Strava arhiva, izbor više fajlova (sport, nečitljiv fajl, pitanje za sport), „Otvori pomoću“ iz aplikacije Files
 - [ ] **Ti:** prebaciti sve iz NRC-a u Stravu, pa zatražiti Strava arhivu
+  - 19. 12. 2026 isproban drugi put za NRC: Nike-ov nezvanični API → ZIP u obliku Strava arhive (SPEC §10.3). Proveriti da li je cela istorija time uvezena i da li Strava arhiva još treba.
 - [ ] Provera na telefonu sa tvojom arhivom: ceo uvoz, obaveštenje sa napretkom, ponovni uvoz bez duplikata
 
 **Gotovo kad:** tvoja cela Strava arhiva je uvezena, a ponovni uvoz ne pravi nijedan duplikat.
@@ -146,15 +148,18 @@
 
 - [x] Play listing (EN i SR): tekstovi, ikonica, baner (`play/graphics/StoreArt.java`), 6 snimaka ekrana po jeziku
 - [x] Pravne stranice: privatnost, uslovi, brisanje naloga (`play/site/`, EN i SR); linkovi na ekranu za prijavu i u Podešavanjima, uz licence otvorenog koda
-- [ ] GitHub Pages za `main` (README korak 2)
-- [ ] Upload ključ i `keystore.properties` (README korak 1)
-- [ ] Data safety, deklaracije za foreground servise `location` i `dataSync` (video), deklaracija za zdravstvene aplikacije (odgovori su u README koraku 4)
+- [x] GitHub Pages za `main` (README korak 2)
+- [x] Upload ključ i `keystore.properties` (README korak 1)
+- [ ] Data safety, deklaracije za foreground servise `location` i `dataSync` (video), deklaracija za zdravstvene aplikacije (odgovori su u README koraku 4) — proveriti u Play Console-u
 - [x] App Check u aplikaciji (Play Integrity, debug token u debug verziji)
 - [ ] Firebase: SHA-1/SHA-256 upload ključa i Play potpisa za `app.rch`, registracija Play Integrity-ja, pa „Enforce“ posle testiranja
-- [ ] Firebase: e-adresa za podršku (vidi se na Google ekranu za prijavu) prebaciti sa ličnog Gmail-a na ruperstilcki90@gmail.com: dodati taj nalog kao vlasnika projekta, pa ga izabrati u Project settings → Support email
-- [ ] Google Cloud: „Android key (auto created by Firebase)“ ograničiti na Android aplikaciju `app.rch` sa SHA-1 svih ključeva
+  - Po `play/README.md` (korak 3.1) SHA upload ključa je dodat 19. 12. 2026; nije provereno. Play ključevi i Play Integrity: proveriti. „Enforce“ tek posle testiranja.
+- [ ] Firebase: e-adresa za podršku (vidi se na Google ekranu za prijavu) prebaciti sa ličnog Gmail-a na ruperstilcki90@gmail.com: dodati taj nalog kao vlasnika projekta, pa ga izabrati u Project settings → Support email — proveriti
+- [ ] Google Cloud: „Android key (auto created by Firebase)“ ograničiti na Android aplikaciju `app.rch` sa SHA-1 svih ključeva — proveriti
 - [x] CI: `.github/workflows/play.yml`, svaki push na `main` šalje build na zatvoreno testiranje (kao ostali projekti)
 - [ ] CI tajne i Play service account (README korak 6)
+  - Tajne za potpis i Firebase, `PLAY_TRACK=alpha` i `PLAY_RELEASE_STATUS=draft` postavljeni 18. 12. 2026. Fali `PLAY_SERVICE_ACCOUNT_JSON`.
+- [x] Prvo izdanje ručno na Closed testing – Alpha i slanje na Google-ov pregled (izdanje 12 (0.1.0), status „completed“ po Play API-ju 23. 12. 2026)
 - [ ] Zatvoreno testiranje (ako Play nalog to traži: 12 testera tokom 14 dana), pa produkcija
 
 ## Kasnije (TODO)
